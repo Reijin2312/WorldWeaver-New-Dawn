@@ -231,7 +231,7 @@ public class DatapackRegistryBuilder {
                     T object,
                     Lifecycle lifecycle
             ) {
-                if (!registry.containsKey(resourceKey)) {
+                if (!registry.containsKey(resourceKey.identifier())) {
                     //TODO: 1.21 creating a new instance of RegistrationInfo might be expensive...
                     return registry.register(resourceKey, object, new RegistrationInfo(Optional.empty(), lifecycle));
                 } else {
@@ -245,7 +245,7 @@ public class DatapackRegistryBuilder {
                     ResourceKey<T> resourceKey,
                     T object
             ) {
-                if (!registry.containsKey(resourceKey)) {
+                if (!registry.containsKey(resourceKey.identifier())) {
                     return registry.register(resourceKey, object, RegistrationInfo.BUILT_IN);
                 } else {
                     return registry.get(resourceKey)
@@ -281,7 +281,7 @@ public class DatapackRegistryBuilder {
                     T object,
                     Lifecycle lifecycle
             ) {
-                if (!registry.containsKey(resourceKey)) {
+                if (!registry.containsKey(resourceKey.identifier())) {
                     //TODO: 1.21 creating a new instance of RegistrationInfo might be expensive...
                     return registry.register(resourceKey, object, new RegistrationInfo(Optional.empty(), lifecycle));
                 } else {
@@ -296,7 +296,7 @@ public class DatapackRegistryBuilder {
                     ResourceKey<T> resourceKey,
                     T object
             ) {
-                if (!registry.containsKey(resourceKey)) {
+                if (!registry.containsKey(resourceKey.identifier())) {
                     return registry.register(resourceKey, object, RegistrationInfo.BUILT_IN);
                 } else {
                     return registry.get(resourceKey)
