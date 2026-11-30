@@ -1,16 +1,18 @@
 package org.betterx.wover.biome.mixin;
 
-import java.util.Set;
+import java.util.Collection;
+import it.unimi.dsi.fastutil.objects.ReferenceSet;
 import net.minecraft.core.Holder.Reference;
 import net.minecraft.tags.TagKey;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
+import org.spongepowered.asm.mixin.gen.Invoker;
 
 @Mixin({Reference.class})
 public interface HolderReferenceAccessor<T> {
    @Accessor("tags")
-   Set<TagKey<T>> wover_getTags();
+   ReferenceSet<TagKey<T>> wover_getTags();
 
-   @Accessor("tags")
-   void wover_setTags(Set<TagKey<T>> var1);
+   @Invoker("bindTags")
+   void wover_bindTags(Collection<TagKey<T>> tags);
 }

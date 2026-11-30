@@ -53,7 +53,7 @@ public class SingleEndPoolElement extends SinglePoolElement {
             StructureTemplatePool.Projection projection,
             Optional<LiquidSettings> liquidSettings
     ) {
-        super(either, holder, projection, liquidSettings);
+        super(either, holder, projection, liquidSettings, Optional.empty());
     }
 
     @Override

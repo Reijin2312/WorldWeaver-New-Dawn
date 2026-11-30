@@ -8,6 +8,7 @@ import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
+import net.minecraft.util.InclusiveRange;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
@@ -30,6 +31,14 @@ public class Offset implements PlacementModifier {
 
    public void modify(PlacementContext placementContext, RandomSource randomSource, BlockPos blockPos, Consumer<BlockPos> consumer) {
       consumer.accept(blockPos.offset(this.offset));
+   }
+
+   @Override
+   public InclusiveRange<Integer> modifyXzDomain(InclusiveRange<Integer> domain) {
+      return new InclusiveRange<>(
+            domain.minInclusive() + Math.min(offset.getX(), offset.getZ()),
+            domain.maxInclusive() + Math.max(offset.getX(), offset.getZ())
+      );
    }
 
    @NotNull

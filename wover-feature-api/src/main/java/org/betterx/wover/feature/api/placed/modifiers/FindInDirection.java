@@ -12,6 +12,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.InclusiveRange;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.util.valueproviders.UniformInt;
@@ -110,13 +111,22 @@ public class FindInDirection implements PlacementModifier {
       int searchDist = Math.min(this.maxSearchDistance, roomInChunk(blockPos, searchDirection));
       int oppositeDist = Math.min(this.maxSearchDistance, roomInChunk(blockPos, searchDirection.getOpposite()));
       MutableBlockPos POS = blockPos.mutable();
-      if (BlockHelper.findOnSurroundingSurface(placementContext.getLevel(), POS, searchDirection, searchDist, oppositeDist, this.surfacePredicate)) {
+      if (BlockHelper.findOnSurroundingSurface(placementContext.level(), POS, searchDirection, searchDist, oppositeDist, this.surfacePredicate)) {
          if (this.offsetInDir != 0) {
             consumer.accept(POS.move(searchDirection, this.offsetInDir).immutable());
          } else {
             consumer.accept(POS.immutable());
          }
       }
+   }
+
+   @Override
+   public InclusiveRange<Integer> modifyXzDomain(InclusiveRange<Integer> domain) {
+      if (directions.stream().allMatch(direction -> direction.getAxis().isVertical())) {
+         return domain;
+      }
+      int reach = Math.min(15, Math.max(0, maxSearchDistance)) + Math.abs(offsetInDir);
+      return new InclusiveRange<>(domain.minInclusive() - reach, domain.maxInclusive() + reach);
    }
 
    @NotNull

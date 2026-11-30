@@ -8,7 +8,7 @@ import net.minecraft.core.QuartPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.NoiseColumn;
+import net.minecraft.world.level.levelgen.NoiseColumn;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
@@ -35,11 +35,11 @@ final class NoiseColumnWithState {
 
     NoiseColumnWithState(NoiseColumn noiseColumn, int initY) {
         this.noiseColumn = noiseColumn;
-        this.lastState = noiseColumn.getBlock(initY);
+        this.lastState = getBlock(initY);
     }
 
     public BlockState getBlock(int y) {
-        return noiseColumn.getBlock(y);
+        return StructurePlacement.sampleBlock(noiseColumn, y);
     }
 }
 
@@ -57,6 +57,15 @@ public enum StructurePlacement implements StringRepresentable {
 
     public static final Codec<StructurePlacement> CODEC = StringRepresentable.fromEnum(StructurePlacement::values);
     protected static final int FAIL_HEIGHT = Integer.MIN_VALUE;
+
+    /**
+     * Samples a state for placement predicates. Noise columns describe solid terrain with
+     * a sentinel; stone represents that terrain before material rules choose its actual block.
+     */
+    public static BlockState sampleBlock(NoiseColumn column, int y) {
+        BlockState state = column.getBlock(y);
+        return state == NoiseColumn.SOLID ? Blocks.STONE.defaultBlockState() : state;
+    }
 
     private final String name;
     public final PlacementFunction placementFunction;
@@ -266,7 +275,7 @@ public enum StructurePlacement implements StringRepresentable {
     }
 
     public static boolean hasValidBiomeAt(Structure.GenerationContext ctx, int x, int y, int z) {
-        return ctx.validBiome().test(ctx.biomeResolver().getNoiseBiome(
+        return ctx.validBiome().test(ctx.noiseBiomeResolver().getNoiseBiome(
                 QuartPos.fromBlock(x),
                 QuartPos.fromBlock(y),
                 QuartPos.fromBlock(z)
@@ -364,7 +373,7 @@ public enum StructurePlacement implements StringRepresentable {
 
         BlockPos startPos = new BlockPos(x, maxHeight, z);
 
-        final StructureTemplate template = ctx.structureTemplateManager().getOrCreate(element.nbtLocation());
+        final StructureTemplate template = ctx.structureTemplateManager().getOrEmpty(element.nbtLocation());
         final BlockPos center = getCenter(mirror, template);
         BoundingBox boundingBox = template.getBoundingBox(startPos, rotation, center, mirror);
         List<BlockPos> list = List.of(
@@ -400,7 +409,7 @@ public enum StructurePlacement implements StringRepresentable {
 
         BlockPos startPos = new BlockPos(x, seaLevel, z);
 
-        final StructureTemplate template = ctx.structureTemplateManager().getOrCreate(element.nbtLocation());
+        final StructureTemplate template = ctx.structureTemplateManager().getOrEmpty(element.nbtLocation());
         final BlockPos center = getCenter(mirror, template);
         BoundingBox boundingBox = template.getBoundingBox(startPos, rotation, center, mirror);
         List<BlockPos> list = List.of(

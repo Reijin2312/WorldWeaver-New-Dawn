@@ -15,7 +15,6 @@ import java.util.Map.Entry;
 import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.QuartPos;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
@@ -164,11 +163,7 @@ public class WoverBiomePicker {
    public static Holder<Biome> getBiomeAt(WorldGenLevel world, BlockPos testPos) {
       ChunkPos chunkPos = ChunkPos.containing(testPos);
       ChunkAccess chunk = world.getChunkSource().getChunk(chunkPos.x(), chunkPos.z(), ChunkStatus.BIOMES, false);
-      return chunk != null ? chunk.getNoiseBiome(
-         QuartPos.fromBlock(testPos.getX()),
-         QuartPos.fromBlock(testPos.getY()),
-         QuartPos.fromBlock(testPos.getZ())
-      ) : null;
+      return chunk != null ? chunk.getBiome(testPos.getX(), testPos.getY(), testPos.getZ()) : null;
    }
 
    public class PickableBiome {

@@ -61,7 +61,7 @@ public class MapStack implements BiomeMap {
          mapIndex = this.maxIndex;
       } else {
          mapIndex = Mth.floor((y + this.noise.eval(x * 0.03, z * 0.03) * this.layerDistortion) / this.worldHeight * this.maxIndex + 0.5);
-         mapIndex = Mth.clamp(mapIndex, 0, this.maxIndex);
+         mapIndex = Math.clamp(mapIndex, 0, this.maxIndex);
       }
 
       return this.maps[mapIndex].getBiome(x, y, z);

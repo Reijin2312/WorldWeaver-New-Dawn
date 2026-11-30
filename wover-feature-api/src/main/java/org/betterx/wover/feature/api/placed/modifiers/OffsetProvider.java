@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import org.betterx.wover.math.api.valueproviders.Vec3iProvider;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.InclusiveRange;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
@@ -22,6 +23,14 @@ public class OffsetProvider implements PlacementModifier {
 
    public void modify(PlacementContext placementContext, RandomSource randomSource, BlockPos blockPos, Consumer<BlockPos> consumer) {
       consumer.accept(blockPos.offset(this.offset.sample(randomSource)));
+   }
+
+   @Override
+   public InclusiveRange<Integer> modifyXzDomain(InclusiveRange<Integer> domain) {
+      return new InclusiveRange<>(
+            domain.minInclusive() + Math.min(offset.x.minInclusive(), offset.z.minInclusive()),
+            domain.maxInclusive() + Math.max(offset.x.maxInclusive(), offset.z.maxInclusive())
+      );
    }
 
    @NotNull

@@ -47,7 +47,7 @@ public class InBiome implements PlacementFilter {
    }
 
    public boolean shouldPlace(PlacementContext ctx, RandomSource random, BlockPos pos) {
-      Holder<Biome> holder = ctx.getLevel().getBiome(pos);
+      Holder<Biome> holder = ctx.level().getBiome(pos);
       Optional<Identifier> biomeLocation = holder.unwrapKey().map(key -> key.identifier());
       if (biomeLocation.isPresent()) {
          boolean contains = this.biomeIDs.contains(biomeLocation.get());

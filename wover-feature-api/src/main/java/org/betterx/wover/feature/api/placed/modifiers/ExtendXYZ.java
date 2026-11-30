@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Locale;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.InclusiveRange;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.valueproviders.ConstantFloat;
@@ -180,6 +181,12 @@ public class ExtendXYZ implements PlacementModifier {
             }
          }
       }
+   }
+
+   @Override
+   public InclusiveRange<Integer> modifyXzDomain(InclusiveRange<Integer> domain) {
+      int radius = Math.max(0, this.radius.maxInclusive());
+      return new InclusiveRange<>(domain.minInclusive() - radius, domain.maxInclusive() + radius);
    }
 
    @NotNull

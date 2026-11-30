@@ -59,7 +59,7 @@ public class PresetRegistryImpl {
     }
 
     public static void bootstrapWorldPresetTags(TagBootstrapContext<WorldPreset> context) {
-        context.addOptional(
+        context.add(
                 WorldPresetTags.NORMAL,
                 WorldPresets.WOVER_WORLD,
                 WorldPresets.WOVER_WORLD_AMPLIFIED,

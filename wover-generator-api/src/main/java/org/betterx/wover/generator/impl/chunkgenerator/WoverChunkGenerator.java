@@ -156,7 +156,6 @@ public class WoverChunkGenerator
       NoiseRouter router = netherNoNewCaves(densityGetter, bootstapContext.lookup(Registries.NOISE), slideNetherLike(densityGetter, 0, 256));
       return new NoiseGeneratorSettings(
          NETHER_NOISE_SETTINGS_AMPLIFIED,
-         Blocks.NETHERRACK.defaultBlockState(),
          Blocks.LAVA.defaultBlockState(),
          router,
          bootstapContext.lookup(Registries.MATERIAL_RULE).getOrThrow(NetherMaterialRules.NETHER),
@@ -217,7 +216,7 @@ public class WoverChunkGenerator
       DensityFunction vegetation = DensityFunctions.shiftedNoise2d(
          DensityFunctions.zero(), DensityFunctions.zero(), 0.25, noises.getOrThrow(Noises.VEGETATION_NETHER)
       );
-      DensityFunction fullNoise = DensityFunctions.mul(DensityFunctions.interpolated(DensityFunctions.blendDensity(slide), 4, 8), DensityFunctions.constant(0.64F))
+      DensityFunction fullNoise = DensityFunctions.mul(DensityFunctions.linearUpscale(DensityFunctions.blendDensity(slide), 4, 8), DensityFunctions.constant(0.64F))
          .squeeze();
       return new NoiseRouter(
          temperature,

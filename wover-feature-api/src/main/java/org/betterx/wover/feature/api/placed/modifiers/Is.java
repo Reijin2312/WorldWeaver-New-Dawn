@@ -41,7 +41,7 @@ public class Is implements PlacementFilter {
    }
 
    public boolean shouldPlace(PlacementContext ctx, RandomSource random, BlockPos pos) {
-      WorldGenLevel level = ctx.getLevel();
+      WorldGenLevel level = ctx.level();
       return this.predicate.test(level, this.offset.<BlockPos>map(v -> pos.offset(v.getX(), v.getY(), v.getZ())).orElse(pos));
    }
 

@@ -3,22 +3,16 @@ package org.betterx.wover.item.api;
 import org.betterx.wover.core.api.ModCore;
 import org.betterx.wover.item.api.smithing.SmithingTemplates;
 import org.betterx.wover.tag.api.event.context.ItemTagBootstrapContext;
-import net.minecraft.core.Direction;
-import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
-import net.minecraft.world.level.block.DispenserBlock;
 import java.util.HashMap;
 import java.util.ArrayDeque;
 import java.util.LinkedHashMap;
@@ -211,24 +205,6 @@ public class ItemRegistry {
 
 
     public <T extends SpawnEggItem> T registerEgg(String path, T item, TagKey<Item>... tags) {
-        DefaultDispenseItemBehavior behavior = new DefaultDispenseItemBehavior() {
-            public ItemStack execute(BlockSource pointer, ItemStack stack) {
-                Direction direction = pointer.state().getValue(DispenserBlock.FACING);
-                EntityType<?> entityType = ((SpawnEggItem) stack.getItem()).getType(stack);
-                entityType.spawn(
-                        pointer.level(),
-                        stack,
-                        null,
-                        pointer.pos().relative(direction),
-                        EntitySpawnReason.DISPENSER,
-                        direction != Direction.UP,
-                        false
-                );
-                stack.shrink(1);
-                return stack;
-            }
-        };
-        DispenserBlock.registerBehavior(item, behavior);
         return register(path, item, tags);
     }
 

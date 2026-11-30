@@ -39,8 +39,8 @@ public class WoverNetherConfig implements BiomeSourceConfig<WoverNetherBiomeSour
 
    public WoverNetherConfig(@NotNull WoverNetherConfig.NetherBiomeMapType mapVersion, int biomeSize, int biomeSizeVertical, boolean useVerticalBiomes) {
       this.mapVersion = mapVersion;
-      this.biomeSize = Mth.clamp(biomeSize, 1, 8192);
-      this.biomeSizeVertical = Mth.clamp(biomeSizeVertical, 1, 8192);
+      this.biomeSize = Math.clamp(biomeSize, 1, 8192);
+      this.biomeSizeVertical = Math.clamp(biomeSizeVertical, 1, 8192);
       this.useVerticalBiomes = useVerticalBiomes;
    }
 
