@@ -16,10 +16,10 @@
   "icon": "assets/wover-math-testmod/icon.png",
   "environment": "server",
   "depends": {
-    "fabricloader": ">=0.19.3",
+    "fabricloader": ">=0.20.1",
     "minecraft": [
       "1.21.0",
-      ">=26.3 <26.4"
+      "26.4-pre.2"
     ],
     "java": ">=17",
     "fabric-api": ">=0.155.2"

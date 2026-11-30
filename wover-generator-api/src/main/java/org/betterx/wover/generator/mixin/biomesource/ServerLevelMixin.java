@@ -28,12 +28,10 @@ public abstract class ServerLevelMixin extends Level {
       ServerLevelData serverLevelData,
       ResourceKey<Level> resourceKey,
       LevelStem levelStem,
-      boolean bl,
-      long l,
       List<CustomSpawner> list,
       boolean bl2
    ) {
-      super(serverLevelData, resourceKey, minecraftServer.registryAccess(), levelStem.type(), false, bl, l, minecraftServer.getMaxChainedNeighborUpdates());
+      super(serverLevelData, resourceKey, minecraftServer.registryAccess(), levelStem.type(), false, minecraftServer.getMaxChainedNeighborUpdates());
    }
 
    @Inject(
@@ -45,11 +43,9 @@ public abstract class ServerLevelMixin extends Level {
       Executor executor,
       LevelStorageAccess levelStorageAccess,
       ServerLevelData serverLevelData,
-      ResourceKey resourceKey,
+      ResourceKey<Level> resourceKey,
       LevelStem levelStem,
-      boolean bl,
-      long l,
-      List list,
+      List<CustomSpawner> list,
       boolean bl2,
       CallbackInfo ci
    ) {

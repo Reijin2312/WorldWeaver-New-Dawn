@@ -161,7 +161,7 @@ public class TheEndBiomesHelper {
 
     private static double selector(Climate.Sampler sampler, int x, int y, int z) {
         double noise = sampler.temperature().sampleValue(x, y, z);
-        return Mth.clamp((noise + 1.0) / 2.0, 0.0, 1.0);
+        return Math.clamp((noise + 1.0) / 2.0, 0.0, 1.0);
     }
 
     private static final class WeightedBiomeList {

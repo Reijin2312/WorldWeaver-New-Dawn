@@ -7,6 +7,7 @@ import org.betterx.wover.block.api.BlockHelper;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
+import net.minecraft.util.InclusiveRange;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -88,6 +89,11 @@ public class EveryLayer implements PlacementModifier {
             y = layerY - 1;
          }
       } while (layerY != Integer.MAX_VALUE);
+   }
+
+   @Override
+   public InclusiveRange<Integer> modifyXzDomain(InclusiveRange<Integer> domain) {
+      return domain;
    }
 
    @NotNull

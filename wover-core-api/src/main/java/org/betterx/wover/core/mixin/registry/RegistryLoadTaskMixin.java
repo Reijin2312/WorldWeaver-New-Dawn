@@ -6,7 +6,7 @@ import org.betterx.wover.core.impl.registry.RegistryLoadTaskContextHolder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.WritableRegistry;
 import net.minecraft.resources.RegistryLoadTask;
-import net.minecraft.resources.RegistryOps;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.resources.ResourceKey;
 
 import org.spongepowered.asm.mixin.Mixin;
@@ -24,13 +24,13 @@ public abstract class RegistryLoadTaskMixin<T> implements RegistryLoadTaskContex
     private WritableRegistry<T> registry;
 
     @Unique
-    private RegistryOps.RegistryInfoLookup wover_registryInfoLookup;
+    private HolderGetter.Provider wover_registryInfoLookup;
 
     @Shadow
     protected abstract ResourceKey<? extends Registry<T>> registryKey();
 
     @Override
-    public void wover_setRegistryInfoLookup(RegistryOps.RegistryInfoLookup registryInfoLookup) {
+    public void wover_setRegistryInfoLookup(HolderGetter.Provider registryInfoLookup) {
         this.wover_registryInfoLookup = registryInfoLookup;
     }
 

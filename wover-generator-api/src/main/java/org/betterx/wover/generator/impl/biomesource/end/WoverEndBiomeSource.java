@@ -29,7 +29,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeResolver;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.Climate.Sampler;
@@ -237,7 +237,7 @@ public class WoverEndBiomeSource extends WoverBiomeSource implements BiomeSource
    }
 
    @NotNull
-   public BiomeResolver createResolver(@NotNull Sampler sampler) {
+   public NoiseBiomeResolver createResolver(@NotNull Sampler sampler) {
       return (biomeX, biomeY, biomeZ) -> this.getNoiseBiome(biomeX, biomeY, biomeZ, sampler);
    }
 

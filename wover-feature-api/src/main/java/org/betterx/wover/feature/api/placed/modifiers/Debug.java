@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import org.betterx.wover.entrypoint.LibWoverFeature;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.InclusiveRange;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
@@ -25,6 +26,11 @@ public class Debug implements PlacementModifier {
    public void modify(PlacementContext placementContext, RandomSource randomSource, BlockPos blockPos, Consumer<BlockPos> consumer) {
       LibWoverFeature.C.log.info(this.caption, new Object[]{blockPos});
       consumer.accept(blockPos);
+   }
+
+   @Override
+   public InclusiveRange<Integer> modifyXzDomain(InclusiveRange<Integer> domain) {
+      return domain;
    }
 
    @NotNull

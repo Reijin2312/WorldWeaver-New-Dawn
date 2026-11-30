@@ -66,6 +66,7 @@ public class MinecraftServerMixin {
             LevelLoadListener levelLoadListener,
             boolean propagatesCrashes,
             NotificationManager notificationManager,
+            long startTime,
             CallbackInfo ci
     ) {
         //in most cases this call is redundant, as we already captured the registries from the

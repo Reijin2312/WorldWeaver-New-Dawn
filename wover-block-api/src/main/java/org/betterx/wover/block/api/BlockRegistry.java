@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.loot.LootTable;
 
-import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
+import org.betterx.wover.block.mixin.FireBlockAccessorMixin;
 
 import java.util.ArrayDeque;
 import java.util.HashMap;
@@ -95,11 +95,11 @@ public class BlockRegistry {
             else
                 registerBlockItem(path, item, itemTags);
 
-            if (block.defaultBlockState().ignitedByLava()
-                    && FlammableBlockRegistry.getDefaultInstance()
-                                             .get(block)
-                                             .getBurnOdds() == 0) {
-                FlammableBlockRegistry.getDefaultInstance().add(block, 5, 5);
+            if (block.defaultBlockState().ignitedByLava()) {
+                FireBlockAccessorMixin fire = (FireBlockAccessorMixin) Blocks.FIRE;
+                if (fire.wover$getBurnOdds(block.defaultBlockState()) == 0) {
+                    fire.wover$setFlammable(block, 5, 5);
+                }
             }
         }
         return block;

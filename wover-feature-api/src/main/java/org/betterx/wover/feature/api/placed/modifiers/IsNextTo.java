@@ -37,7 +37,7 @@ public class IsNextTo implements PlacementFilter {
    }
 
    public boolean shouldPlace(PlacementContext ctx, RandomSource random, BlockPos pos) {
-      WorldGenLevel level = ctx.getLevel();
+      WorldGenLevel level = ctx.level();
       pos = pos.offset(this.offset);
       return this.predicate.test(level, pos.west())
          || this.predicate.test(level, pos.east())

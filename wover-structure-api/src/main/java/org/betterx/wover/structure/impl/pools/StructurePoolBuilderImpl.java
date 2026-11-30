@@ -231,7 +231,8 @@ public class StructurePoolBuilderImpl implements StructurePoolBuilder {
                     Either.left(nbtLocation),
                     processor,
                     projection,
-                    liquidSettings == null ? Optional.empty() : Optional.of(liquidSettings)
+                    Optional.ofNullable(liquidSettings),
+                    Optional.empty()
             );
         }
     }
@@ -246,7 +247,8 @@ public class StructurePoolBuilderImpl implements StructurePoolBuilder {
                     Either.left(nbtLocation),
                     processor,
                     projection,
-                    liquidSettings == null ? Optional.empty() : Optional.of(liquidSettings)
+                    Optional.ofNullable(liquidSettings),
+                    Optional.empty()
             );
         }
     }

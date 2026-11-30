@@ -81,7 +81,7 @@ public class StructureManagerImpl {
 
     public static boolean isValidBiome(Structure.GenerationContext context, int yPos) {
         BlockPos blockPos = context.chunkPos().getMiddleBlockPosition(yPos);
-        return context.validBiome().test(context.biomeResolver().getNoiseBiome(
+        return context.validBiome().test(context.noiseBiomeResolver().getNoiseBiome(
                 QuartPos.fromBlock(blockPos.getX()),
                 QuartPos.fromBlock(blockPos.getY()),
                 QuartPos.fromBlock(blockPos.getZ())

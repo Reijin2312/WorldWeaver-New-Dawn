@@ -3,6 +3,7 @@ package org.betterx.wover.feature.api.placed.modifiers;
 import com.mojang.serialization.MapCodec;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.InclusiveRange;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
@@ -20,6 +21,11 @@ public class All implements PlacementModifier {
 
    public static PlacementModifier simple() {
       return INSTANCE;
+   }
+
+   @Override
+   public InclusiveRange<Integer> modifyXzDomain(InclusiveRange<Integer> domain) {
+      return new InclusiveRange<>(domain.minInclusive(), domain.maxInclusive() + 15);
    }
 
    @NotNull

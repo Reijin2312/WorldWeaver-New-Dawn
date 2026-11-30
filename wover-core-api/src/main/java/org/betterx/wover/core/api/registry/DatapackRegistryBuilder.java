@@ -6,7 +6,6 @@ import org.betterx.wover.core.impl.registry.DatapackRegistryBuilderImpl;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.*;
 import net.minecraft.data.worldgen.BootstrapContext;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 
@@ -220,7 +219,7 @@ public class DatapackRegistryBuilder {
      * @return A BootstrapContext for the given Registry
      */
     public static <T> BootstrapContext<T> makeContext(
-            RegistryOps.RegistryInfoLookup registryInfoLookup,
+            HolderGetter.Provider registryInfoLookup,
             WritableRegistry<T> registry
     ) {
         return new BootstrapContext<>() {
@@ -229,7 +228,7 @@ public class DatapackRegistryBuilder {
                     ResourceKey<T> resourceKey,
                     T object
             ) {
-                if (!registry.containsKey(resourceKey)) {
+                if (!registry.containsKey(resourceKey.identifier())) {
                     return registry.register(resourceKey, object, RegistrationInfo.BUILT_IN);
                 } else {
                     return registry.get(resourceKey)
@@ -270,7 +269,7 @@ public class DatapackRegistryBuilder {
                     ResourceKey<T> resourceKey,
                     T object
             ) {
-                if (!registry.containsKey(resourceKey)) {
+                if (!registry.containsKey(resourceKey.identifier())) {
                     return registry.register(resourceKey, object, RegistrationInfo.BUILT_IN);
                 } else {
                     return registry.get(resourceKey)

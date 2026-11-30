@@ -108,7 +108,7 @@ public class RandomNbtStructure extends Structure {
             Mirror mirror,
             RandomNbtStructureElement element
     ) {
-        final StructureTemplate template = ctx.structureTemplateManager().getOrCreate(element.nbtLocation());
+        final StructureTemplate template = ctx.structureTemplateManager().getOrEmpty(element.nbtLocation());
         final BlockPos center = StructurePlacement.getCenter(mirror, template);
 
         structurePiecesBuilder.addPiece(

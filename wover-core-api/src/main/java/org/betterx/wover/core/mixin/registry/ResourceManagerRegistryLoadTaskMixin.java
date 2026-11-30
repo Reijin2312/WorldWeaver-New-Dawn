@@ -2,7 +2,7 @@ package org.betterx.wover.core.mixin.registry;
 
 import org.betterx.wover.core.impl.registry.RegistryLoadTaskContextHolder;
 
-import net.minecraft.resources.RegistryOps;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.resources.ResourceManagerRegistryLoadTask;
 
 import org.spongepowered.asm.mixin.Mixin;
@@ -17,7 +17,7 @@ import java.util.concurrent.Executor;
 public class ResourceManagerRegistryLoadTaskMixin {
     @Inject(method = "load", at = @At("HEAD"))
     private void wover_captureRegistryContext(
-            RegistryOps.RegistryInfoLookup context,
+            HolderGetter.Provider context,
             Executor executor,
             CallbackInfoReturnable<CompletableFuture<?>> cir
     ) {

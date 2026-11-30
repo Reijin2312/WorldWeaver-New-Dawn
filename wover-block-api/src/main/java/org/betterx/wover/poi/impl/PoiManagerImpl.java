@@ -38,12 +38,11 @@ public class PoiManagerImpl {
     ) {
         ResourceKey<PoiType> key = ResourceKey.create(Registries.POINT_OF_INTEREST_TYPE, location);
         PoiType type = PoiTypes.register(
-                BuiltInRegistries.POINT_OF_INTEREST_TYPE,
                 key,
                 matchingStates,
                 maxTickets,
                 validRanges
-        );
+        ).value();
         final var woverType = new WoverPoiType(key, type, matchingStates, maxTickets, validRanges);
         if (tag != null) woverType.setTag(tag);
         return woverType;
@@ -55,6 +54,11 @@ public class PoiManagerImpl {
             setTag(oHolder.get().value(), tag);
             didAddTagFor(oHolder.get(), tag);
         }
+    }
+
+    private static void setTag(Holder<PoiType> type, TagKey<Block> tag) {
+        setTag(type.value(), tag);
+        didAddTagFor(type, tag);
     }
 
     private static void setTag(PoiType type, TagKey<Block> tag) {

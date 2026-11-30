@@ -1,5 +1,7 @@
 package org.betterx.wover.core.impl.registry;
 
+import net.minecraft.core.HolderGetter;
+
 import org.betterx.wover.core.api.registry.DatapackRegistryBuilder;
 import org.betterx.wover.core.api.registry.DatapackRegistryEntrypoint;
 import org.betterx.wover.entrypoint.LibWoverCore;
@@ -10,7 +12,6 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.WritableRegistry;
 import net.minecraft.core.registries.SingleRegistryBootstrap;
 import net.minecraft.data.worldgen.BootstrapContext;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 
@@ -36,7 +37,7 @@ public class DatapackRegistryBuilderImpl {
             Consumer<BootstrapContext<T>> bootstrap) {
 
         public BootstrapContext<T> getContext(
-                RegistryOps.RegistryInfoLookup registryInfoLookup,
+                HolderGetter.Provider registryInfoLookup,
                 WritableRegistry<T> registry
         ) {
             return DatapackRegistryBuilder.makeContext(registryInfoLookup, registry);
@@ -169,7 +170,7 @@ public class DatapackRegistryBuilderImpl {
 
     @ApiStatus.Internal
     public static <E> void bootstrap(
-            RegistryOps.RegistryInfoLookup registryInfoLookup,
+            HolderGetter.Provider registryInfoLookup,
             ResourceKey<? extends Registry<E>> resourceKey,
             WritableRegistry<E> writableRegistry
     ) {

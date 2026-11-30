@@ -5,6 +5,7 @@ import org.betterx.wover.events.impl.WorldLifecycleImpl;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.CustomSpawner;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.storage.LevelStorageSource;
@@ -28,12 +29,11 @@ public class ServerLevelMixin {
             ServerLevelData serverLevelData,
             ResourceKey<Level> resourceKey,
             LevelStem levelStem,
-            boolean bl,
-            long seed,
-            List list,
-            boolean bl2,
+            List<CustomSpawner> spawners,
+            boolean tickTime,
             CallbackInfo ci
     ) {
-        WorldLifecycleImpl.SERVER_LEVEL_READY.emit((call) -> call.notify((ServerLevel) (Object) this, resourceKey, levelStem, seed));
+        ServerLevel level = (ServerLevel) (Object) this;
+        WorldLifecycleImpl.SERVER_LEVEL_READY.emit(call -> call.notify(level, resourceKey, levelStem, level.getSeed()));
     }
 }

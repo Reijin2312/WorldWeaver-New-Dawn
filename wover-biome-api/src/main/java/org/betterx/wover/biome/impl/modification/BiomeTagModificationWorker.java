@@ -65,7 +65,7 @@ public class BiomeTagModificationWorker {
                   Set<TagKey<Biome>> existing = accessor.wover_getTags();
                   Set<TagKey<Biome>> updated = existing == null ? new HashSet<>() : new HashSet<>(existing);
                   updated.add(tagKey);
-                  accessor.wover_setTags(Set.copyOf(updated));
+                  accessor.wover_bindTags(updated);
                }
             }
          });

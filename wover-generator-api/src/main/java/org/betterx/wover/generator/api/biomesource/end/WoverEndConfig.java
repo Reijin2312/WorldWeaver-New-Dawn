@@ -79,13 +79,13 @@ public class WoverEndConfig implements BiomeSourceConfig<WoverEndBiomeSource> {
       this.generatorVersion = generatorVersion;
       this.withVoidBiomes = withVoidBiomes;
       this.innerVoidRadiusSquared = innerVoidRadiusSquared;
-      this.barrensBiomesSize = Mth.clamp(barrensBiomesSize, 1, 8192);
-      this.voidBiomesSize = Mth.clamp(voidBiomesSize, 1, 8192);
-      this.centerBiomesSize = Mth.clamp(centerBiomesSize, 1, 8192);
-      this.landBiomesSize = Mth.clamp(landBiomesSize, 1, 8192);
-      this.caveBiomesSize = Mth.clamp(caveBiomesSize, 1, 8192);
-      this.caveBiomesTopY = Mth.clamp(caveBiomesTopY, 0, 256);
-      this.caveBiomesTopJitter = Mth.clamp(caveBiomesTopJitter, 0, 16);
+      this.barrensBiomesSize = Math.clamp(barrensBiomesSize, 1, 8192);
+      this.voidBiomesSize = Math.clamp(voidBiomesSize, 1, 8192);
+      this.centerBiomesSize = Math.clamp(centerBiomesSize, 1, 8192);
+      this.landBiomesSize = Math.clamp(landBiomesSize, 1, 8192);
+      this.caveBiomesSize = Math.clamp(caveBiomesSize, 1, 8192);
+      this.caveBiomesTopY = Math.clamp(caveBiomesTopY, 0, 256);
+      this.caveBiomesTopJitter = Math.clamp(caveBiomesTopJitter, 0, 16);
    }
 
    public WoverEndConfig(

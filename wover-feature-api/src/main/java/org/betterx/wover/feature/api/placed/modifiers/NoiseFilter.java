@@ -40,7 +40,7 @@ public class NoiseFilter implements PlacementFilter {
    }
 
    public boolean shouldPlace(PlacementContext ctx, RandomSource random, BlockPos pos) {
-      RandomState randomState = ctx.getLevel().getLevel().getChunkSource().randomState();
+      RandomState randomState = ctx.level().getLevel().getChunkSource().randomState();
       Noise normalNoise = randomState.getOrCreateNoise(this.noise);
       double v = normalNoise.get(pos.getX() * this.scaleXZ, pos.getY() * this.scaleY, pos.getZ() * this.scaleXZ);
       return v > this.minNoiseLevel && v < this.maxNoiseLevel;

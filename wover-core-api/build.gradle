@@ -8,8 +8,4 @@ dependencies {
 }
 
 
-loom {
-    accessWidenerPath = file('src/main/resources/wover.core.accesswidener')
-}
-
 moduleDependencies(project, ['wover-common-api'])

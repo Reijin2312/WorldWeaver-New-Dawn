@@ -7,5 +7,5 @@ extendable method net/minecraft/client/data/models/BlockModelGenerators createCr
 extendable method net/minecraft/client/data/models/BlockModelGenerators createNonTemplateHorizontalBlock (Lnet/minecraft/world/level/block/Block;)V
 accessible method net/minecraft/data/loot/packs/VanillaBlockLoot generate ()V
 
-accessible method net/minecraft/world/entity/ai/village/poi/PoiTypes register (Lnet/minecraft/core/Registry;Lnet/minecraft/resources/ResourceKey;Ljava/util/Set;II)Lnet/minecraft/world/entity/ai/village/poi/PoiType;
+accessible method net/minecraft/world/entity/ai/village/poi/PoiTypes register (Lnet/minecraft/resources/ResourceKey;Ljava/util/Set;II)Lnet/minecraft/core/Holder;
 accessible field net/minecraft/world/entity/ai/village/poi/PoiTypes TYPE_BY_STATE Ljava/util/Map;

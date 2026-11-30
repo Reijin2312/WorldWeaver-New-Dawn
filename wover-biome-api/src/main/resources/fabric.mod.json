@@ -28,9 +28,9 @@
         "wover.biome.mixins.common.json"
     ],
     "depends": {
-        "fabricloader": ">=0.19.3",
+        "fabricloader": ">=0.20.1",
         "minecraft": [
-            ">=26.3 <26.4"
+            "26.4-pre.2"
         ],
         "java": ">=25",
         "fabric-api": ">=0.155.2"

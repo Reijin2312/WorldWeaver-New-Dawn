@@ -43,7 +43,7 @@ public class IsBasin implements PlacementFilter {
    }
 
    public boolean shouldPlace(PlacementContext ctx, RandomSource random, BlockPos pos) {
-      WorldGenLevel level = ctx.getLevel();
+      WorldGenLevel level = ctx.level();
       return this.topPredicate != null && !this.topPredicate.test(level, pos.above())
          ? false
          : this.predicate.test(level, pos.below())
