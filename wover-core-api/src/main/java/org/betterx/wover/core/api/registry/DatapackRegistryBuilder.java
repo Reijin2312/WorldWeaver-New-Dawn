@@ -229,7 +229,7 @@ public class DatapackRegistryBuilder {
                     ResourceKey<T> resourceKey,
                     T object
             ) {
-                if (!registry.containsKey(resourceKey)) {
+                if (!registry.containsKey(resourceKey.identifier())) {
                     return registry.register(resourceKey, object, RegistrationInfo.BUILT_IN);
                 } else {
                     return registry.get(resourceKey)
@@ -270,7 +270,7 @@ public class DatapackRegistryBuilder {
                     ResourceKey<T> resourceKey,
                     T object
             ) {
-                if (!registry.containsKey(resourceKey)) {
+                if (!registry.containsKey(resourceKey.identifier())) {
                     return registry.register(resourceKey, object, RegistrationInfo.BUILT_IN);
                 } else {
                     return registry.get(resourceKey)
