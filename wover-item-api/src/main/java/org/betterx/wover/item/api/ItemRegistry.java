@@ -1,6 +1,7 @@
 package org.betterx.wover.item.api;
 
 import org.betterx.wover.core.api.ModCore;
+import org.betterx.wover.core.impl.registry.ModRegistries;
 import org.betterx.wover.item.api.smithing.SmithingTemplates;
 import org.betterx.wover.tag.api.event.context.ItemTagBootstrapContext;
 import net.minecraft.core.Direction;
@@ -51,11 +52,11 @@ public class ItemRegistry {
     }
 
     public static Stream<ItemRegistry> streamAll() {
-        return REGISTRIES.values().stream();
+        return ModRegistries.snapshot(REGISTRIES).stream();
     }
 
     public static ItemRegistry forMod(ModCore modCore) {
-        return REGISTRIES.computeIfAbsent(modCore, c -> new ItemRegistry(modCore));
+        return ModRegistries.getOrCreate(REGISTRIES, modCore, ItemRegistry::new);
     }
 
     public Stream<Item> allItems() {
@@ -99,7 +100,7 @@ public class ItemRegistry {
 
     public static void onRegister(RegisterEvent event) {
         if (event.getRegistryKey().equals(Registries.ITEM)) {
-            event.register(Registries.ITEM, helper -> REGISTRIES.values().forEach(reg -> reg.performRegistration(helper)));
+            event.register(Registries.ITEM, helper -> ModRegistries.snapshot(REGISTRIES).forEach(reg -> reg.performRegistration(helper)));
         }
     }
 
