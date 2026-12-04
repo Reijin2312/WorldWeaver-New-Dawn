@@ -1,7 +1,9 @@
 package org.betterx.wover.block.api;
 
 import org.betterx.wover.block.impl.WoverBlockItemImpl;
+import org.betterx.wover.block.mixin.FireBlockAccessorMixin;
 import org.betterx.wover.core.api.ModCore;
+import org.betterx.wover.core.impl.registry.ModRegistries;
 import org.betterx.wover.item.api.ItemRegistry;
 import org.betterx.wover.loot.api.BlockLootProvider;
 import org.betterx.wover.loot.api.LootLookupProvider;
@@ -20,8 +22,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.loot.LootTable;
-
-import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 
 import java.util.ArrayDeque;
 import java.util.HashMap;
@@ -49,11 +49,11 @@ public class BlockRegistry {
     }
 
     public static Stream<BlockRegistry> streamAll() {
-        return REGISTRIES.values().stream();
+        return ModRegistries.snapshot(REGISTRIES).stream();
     }
 
     public static BlockRegistry forMod(ModCore modCore) {
-        return REGISTRIES.computeIfAbsent(modCore, c -> new BlockRegistry(modCore));
+        return ModRegistries.getOrCreate(REGISTRIES, modCore, BlockRegistry::new);
     }
 
     public Stream<Block> allBlocks() {
@@ -95,11 +95,12 @@ public class BlockRegistry {
             else
                 registerBlockItem(path, item, itemTags);
 
-            if (block.defaultBlockState().ignitedByLava()
-                    && FlammableBlockRegistry.getDefaultInstance()
-                                             .get(block)
-                                             .getBurnChance() == 0) {
-                FlammableBlockRegistry.getDefaultInstance().add(block, 5, 5);
+            if (block.defaultBlockState().ignitedByLava()) {
+                FireBlockAccessorMixin fire = (FireBlockAccessorMixin) Blocks.FIRE;
+                // Keep this as a vanilla default so Fabric's block and tag overrides still take precedence.
+                if (!fire.wover$getBurnOdds().containsKey(block)) {
+                    fire.wover$setFlammable(block, 5, 5);
+                }
             }
         }
         return block;

@@ -1,6 +1,6 @@
 {
   "description.config.wover.main.log.verbose": "Writes additional info into the log file. Usefull for debugging issues",
-  "description.config.wover.main.server.force_default_world_preset": "When you create a new world on a server, the BetterX World Type will be selected by default. This can be changed in teh server-properties file.",
+  "description.config.wover.main.server.force_default_world_preset": "When you create a new world on a server, the BetterX World Type will be selected by default. This can be changed in the server.properties file.",
   "description.config.wover.client.general.prefere_modrinth": "Sometimes we present download links to updates. If you prefer those to link to Modrinth instead of CurseForge, you can enable this option.",
   "title.config.group.wover.general": "General",
   "title.config.group.wover.loading": "World Loading and Creation",
