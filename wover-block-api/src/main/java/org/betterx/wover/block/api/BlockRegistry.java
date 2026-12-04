@@ -2,6 +2,7 @@ package org.betterx.wover.block.api;
 
 import org.betterx.wover.block.impl.WoverBlockItemImpl;
 import org.betterx.wover.core.api.ModCore;
+import org.betterx.wover.core.impl.registry.ModRegistries;
 import org.betterx.wover.item.api.ItemRegistry;
 import org.betterx.wover.loot.api.BlockLootProvider;
 import org.betterx.wover.loot.api.LootLookupProvider;
@@ -55,11 +56,11 @@ public class BlockRegistry {
     }
 
     public static Stream<BlockRegistry> streamAll() {
-        return REGISTRIES.values().stream();
+        return ModRegistries.snapshot(REGISTRIES).stream();
     }
 
     public static BlockRegistry forMod(ModCore modCore) {
-        return REGISTRIES.computeIfAbsent(modCore, c -> new BlockRegistry(modCore));
+        return ModRegistries.getOrCreate(REGISTRIES, modCore, BlockRegistry::new);
     }
 
     public Stream<Block> allBlocks() {
@@ -202,7 +203,7 @@ public class BlockRegistry {
         if (event.getRegistryKey().equals(Registries.BLOCK)) {
             event.register(
                     Registries.BLOCK,
-                    helper -> REGISTRIES.values()
+                    helper -> ModRegistries.snapshot(REGISTRIES)
                                         .stream()
                                         .sorted(REGISTRY_ORDER)
                                         .forEach(reg -> reg.performBlockRegistration(helper))
