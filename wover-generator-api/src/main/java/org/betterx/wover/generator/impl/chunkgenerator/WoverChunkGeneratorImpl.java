@@ -1,5 +1,8 @@
 package org.betterx.wover.generator.impl.chunkgenerator;
 
+import org.betterx.wover.generator.impl.compat.BeyondEndCompat;
+import net.neoforged.fml.ModList;
+
 import org.betterx.wover.common.generator.api.chunkgenerator.RestorableBiomeSource;
 import org.betterx.wover.common.generator.api.chunkgenerator.RebuildableFeaturesPerStep;
 import org.betterx.wover.common.generator.impl.compat.LithostitchedBiomeSourceCompat;
@@ -38,6 +41,13 @@ public class WoverChunkGeneratorImpl {
         WorldLifecycle.MINECRAFT_SERVER_READY.subscribe(WoverChunkGeneratorImpl::restoreInitialBiomeSourceInAllDimensions);
         WorldLifecycle.ON_DIMENSION_LOAD.subscribe(WoverChunkGeneratorImpl::repairBiomeSourceInAllDimensions);
         WorldLifecycle.BEFORE_CREATING_LEVELS.subscribe(WoverChunkGeneratorImpl::initializeExternalBiomeSources);
+        if (ModList.get().isLoaded("the_beyond") && ModList.get().isLoaded("betterend")) {
+            // The surface-rule listener at priority 500 uses the biome source's final pool.
+            WorldLifecycle.BEFORE_CREATING_LEVELS.subscribe(
+                    (storage, packs, registries, world) -> BeyondEndCompat.addBetterEndBiomes(registries.compositeAccess()),
+                    600
+            );
+        }
         WorldLifecycle.BEFORE_CREATING_LEVELS.subscribe(WoverChunkGeneratorImpl::printInfo, -1000);
     }
 

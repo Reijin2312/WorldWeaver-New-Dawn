@@ -7,3 +7,16 @@ ext {
 
 moduleDependencies(project, ['wover-common-api', 'wover-core-api', 'wover-math-api', 'wover-event-api', 'wover-surface-api', 'wover-biome-api', 'wover-preset-api', 'wover-ui-api', 'wover-tag-api', 'wover-datagen-api', 'wover-structure-api', 'wover-feature-api'])
 testDependencies(project, ['wover-feature-api', 'wover-structure-api'])
+
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven { url = uri('https://api.modrinth.com/maven') }
+        }
+        filter { includeModule('maven.modrinth', 'QFR0NFEH') }
+    }
+}
+
+dependencies {
+    compileOnly 'maven.modrinth:QFR0NFEH:aBH0IbX3@jar'
+}
