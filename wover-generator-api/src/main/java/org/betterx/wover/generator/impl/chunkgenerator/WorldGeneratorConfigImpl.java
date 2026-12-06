@@ -1,5 +1,7 @@
 package org.betterx.wover.generator.impl.chunkgenerator;
 
+import org.betterx.wover.generator.impl.compat.BeyondEndCompat;
+import net.neoforged.fml.ModList;
 import de.ambertation.wunderlib.utils.Version;
 import org.betterx.wover.core.api.IntegrationCore;
 import org.betterx.wover.entrypoint.LibWoverEvents;
@@ -281,7 +283,12 @@ public class WorldGeneratorConfigImpl {
         );
         final Map<ResourceKey<LevelStem>, ChunkGenerator> result = new HashMap<>(selectedDimensions);
         for (ResourceKey<LevelStem> key : List.of(LevelStem.NETHER, LevelStem.END)) {
-            if (!(result.get(key) instanceof org.betterx.wover.common.generator.api.chunkgenerator.EnforceableChunkGenerator<?>)
+            var selected = result.get(key);
+            if (LevelStem.END.equals(key) && selected != null && ModList.get().isLoaded("the_beyond")
+                    && BeyondEndCompat.ownsEnd(selected)) {
+                continue;
+            }
+            if (!(selected instanceof org.betterx.wover.common.generator.api.chunkgenerator.EnforceableChunkGenerator<?>)
                     && betterX.containsKey(key)) {
                 result.put(key, betterX.get(key));
             }

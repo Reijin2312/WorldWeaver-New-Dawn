@@ -1,5 +1,8 @@
 package org.betterx.wover.generator.impl.chunkgenerator;
 
+import org.betterx.wover.generator.impl.compat.BeyondEndCompat;
+import net.neoforged.fml.ModList;
+
 import org.betterx.wover.biome.impl.modification.BiomeTagModificationWorker;
 import org.betterx.wover.common.generator.api.biomesource.BiomeSourceWithConfig;
 import org.betterx.wover.common.generator.api.biomesource.MergeableBiomeSource;
@@ -80,6 +83,10 @@ class BiomeRepairHelper {
             ResourceKey<LevelStem> key = entry.getKey();
             LevelStem loadedStem = entry.getValue();
             final ChunkGenerator loadedChunkGenerator = loadedStem.generator();
+            if (LevelStem.END.equals(key) && ModList.get().isLoaded("the_beyond")
+                    && BeyondEndCompat.ownsEnd(loadedChunkGenerator)) {
+                continue;
+            }
             final ChunkGenerator externalChunkGenerator = getExternalBaseGenerator(
                     registryAccess,
                     key,
