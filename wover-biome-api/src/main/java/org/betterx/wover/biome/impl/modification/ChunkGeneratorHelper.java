@@ -3,50 +3,53 @@ package org.betterx.wover.biome.impl.modification;
 import org.betterx.wover.biome.mixin.ChunkGeneratorAccessor;
 import org.betterx.wover.entrypoint.LibWoverBiome;
 import java.util.List;
-import java.util.function.Function;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderSet;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.FeatureSorter;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.neoforged.neoforge.common.util.Lazy;
 
 public class ChunkGeneratorHelper {
-   public static void rebuildFeaturesPerStep(ChunkGenerator generator, BiomeSource biomeSource) {
-      if (generator instanceof ChunkGeneratorAccessor acc) {
-         Function<Holder<Biome>, BiomeGenerationSettings> function = biomeHolder -> ((Biome)biomeHolder.value()).getGenerationSettings();
-         acc.wover_setFeaturesPerStep(Lazy.of(() -> {
-            try {
-               return FeatureSorter.buildFeaturesPerStep(List.copyOf(biomeSource.possibleBiomes()), hh -> function.apply(hh).features(), true);
-            } catch (IllegalStateException var12) {
-               String message = var12.getMessage();
-               LibWoverBiome.C.LOG.error("Failed to rebuild features per step", var12);
-
-               for (Holder<Biome> biome : biomeSource.possibleBiomes()) {
-                  String loc = ((ResourceKey)biome.unwrapKey().orElseThrow()).identifier().toString();
-                  if (message.contains(loc)) {
-                     BiomeGenerationSettings res = ((Biome)biome.value()).getGenerationSettings();
-                     LibWoverBiome.C.LOG.verbose(loc);
-                     int ct = 0;
-
-                     for (HolderSet<PlacedFeature> feature : res.features()) {
-                        LibWoverBiome.C.LOG.verbose("  -------" + ct + "-------");
-                        ct++;
-
-                        for (int i = 0; i < feature.size(); i++) {
-                           LibWoverBiome.C.LOG.verbose("    + " + ((ResourceKey)feature.get(i).unwrapKey().orElseThrow()).identifier().toString());
+    public static void rebuildFeaturesPerStep(ChunkGenerator generator, BiomeSource biomeSource) {
+        if (generator instanceof ChunkGeneratorAccessor accessor) {
+            accessor.wover_setFeaturesPerStep(Lazy.of(() -> {
+                try {
+                    return FeatureSorter.buildFeaturesPerStep(
+                            List.copyOf(biomeSource.possibleBiomes()),
+                            biome -> biome.value().getGenerationSettings().features(),
+                            true
+                    );
+                } catch (IllegalStateException failure) {
+                    try {
+                        LibWoverBiome.C.LOG.error("Failed to rebuild features per step", failure);
+                        logFeatureOrder(biomeSource, failure.getMessage());
+                    } catch (RuntimeException diagnosticFailure) {
+                        if (diagnosticFailure != failure) {
+                            failure.addSuppressed(diagnosticFailure);
                         }
-                     }
-                  }
-               }
+                    }
+                    throw failure;
+                }
+            }));
+        }
+    }
 
-               throw var12;
+    private static void logFeatureOrder(BiomeSource biomeSource, String message) {
+        for (Holder<Biome> biome : biomeSource.possibleBiomes()) {
+            var id = biome.unwrapKey().map(key -> key.identifier().toString());
+            if (id.isPresent() && message != null && !message.contains(id.get())) continue;
+
+            LibWoverBiome.C.LOG.verbose(id.orElse("<inline biome>"));
+            var features = biome.value().getGenerationSettings().features();
+            for (int step = 0; step < features.size(); step++) {
+                LibWoverBiome.C.LOG.verbose("  -------" + step + "-------");
+                for (var feature : features.get(step)) {
+                    LibWoverBiome.C.LOG.verbose("    + " + feature.unwrapKey()
+                            .map(key -> key.identifier().toString())
+                            .orElse("<inline placed feature>"));
+                }
             }
-         }));
-      }
-   }
+        }
+    }
 }
