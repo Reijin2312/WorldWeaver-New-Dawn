@@ -1,4 +1,4 @@
-name: Report a Bug (NeoForge)
+name: Report a Bug
 description: File a bug report
 title: "[Bug] "
 labels: ["bug"]
@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for taking the time to report a Bug in WorldWeaver (NeoForge)!
+        Thanks for taking the time to report a Bug in WorldWeaver!
 
   - type: textarea
     id: what-happened
@@ -26,20 +26,41 @@ body:
   - type: input
     id: wover_version
     attributes:
-      label: WorldWeaver (NeoForge)
+      label: WorldWeaver
       description: What version of WorldWeaver are you running?
       placeholder: 21.x.x
     validations:
       required: true
 
-  - type: input
-    id: neoforge_version
+  - type: dropdown
+    id: mod_loader
     attributes:
-      label: NeoForge
-      description: What version of NeoForge are you using?
-      placeholder: 21.x.x
+      label: "Mod loader"
+      description: "Which mod loader are you using?"
+      options:
+        - NeoForge
+        - Fabric
+        - Quilt
     validations:
       required: true
+
+  - type: input
+    id: loader_version
+    attributes:
+      label: "Mod loader version"
+      description: "Enter the exact version of the selected mod loader."
+      placeholder: "NeoForge 21.x or 26.x / Fabric Loader 0.x / Quilt Loader 0.x"
+    validations:
+      required: true
+
+  - type: input
+    id: loader_api_version
+    attributes:
+      label: "Fabric API / Quilted Fabric API version"
+      description: "Enter the Fabric API or Quilted Fabric API version when applicable, or N/A."
+      placeholder: "Fabric API 0.x or N/A"
+    validations:
+      required: false
 
   - type: dropdown
     id: mc_version
@@ -50,6 +71,12 @@ body:
         - "1.21"
         - "1.21.1"
         - "1.21.11"
+        - "26.1"
+        - "26.1.1"
+        - "26.1.2"
+        - "26.2"
+        - "26.3"
+        - "Other / development build"
     validations:
       required: true
 
