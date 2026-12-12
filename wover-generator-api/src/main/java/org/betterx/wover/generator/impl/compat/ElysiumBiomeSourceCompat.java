@@ -16,12 +16,16 @@ public final class ElysiumBiomeSourceCompat {
     private ElysiumBiomeSourceCompat() {
     }
 
+    public static boolean isMosaicSource(BiomeSource source) {
+        return source != null && MOSAIC_BIOME_SOURCE.equals(source.getClass().getName());
+    }
+
     public static boolean initialize(
             BiomeSource source,
             long seed,
             ResourceKey<LevelStem> dimensionKey
     ) {
-        if (source == null || !MOSAIC_BIOME_SOURCE.equals(source.getClass().getName())) {
+        if (!isMosaicSource(source)) {
             return false;
         }
 

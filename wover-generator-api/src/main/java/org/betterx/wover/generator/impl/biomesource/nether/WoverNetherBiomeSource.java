@@ -176,11 +176,11 @@ public class WoverNetherBiomeSource extends WoverBiomeSource implements
         // MosaicBiomeSource may offer an external biome at every position. Once the picker selected
         // a vanilla Nether biome, preserving it is required for a stable vanilla distribution and
         // for /locate to agree with the biome actually generated at that position. A climate-based
-        // fallback (TerraBlender/Biolith) is consulted for vanilla slots only when the active picker
+        // fallback (TerraBlender, Biolith or Elysium) is consulted for vanilla slots only when the active picker
         // contains no enabled modded biome at all. This lets those integrations work without
         // BetterNether while leaving BetterNether's existing distribution completely unchanged.
         if (VanillaNetherBiomeCompat.isVanillaNetherBiome(bb.biome)) {
-            if (!hasEnabledModdedBiomes && hasClimateFallbackBiomeSource()) {
+            if (!hasEnabledModdedBiomes && hasExternalNetherBiomeSource()) {
                 return applyFallbackBiomeSource(bb.biome, biomeX, biomeY, biomeZ, var4);
             }
             return bb.biome;

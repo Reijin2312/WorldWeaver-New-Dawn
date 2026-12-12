@@ -245,8 +245,9 @@ public abstract class WoverBiomeSource extends BiomeSource implements
         return biome;
     }
 
-    protected final boolean hasClimateFallbackBiomeSource() {
-        return fallbackBiomeSource instanceof MultiNoiseBiomeSource;
+    protected final boolean hasExternalNetherBiomeSource() {
+        return fallbackBiomeSource instanceof MultiNoiseBiomeSource
+                || ElysiumBiomeSourceCompat.isMosaicSource(fallbackBiomeSource);
     }
 
     private void setFallbackBiomeSource(BiomeSource source) {
