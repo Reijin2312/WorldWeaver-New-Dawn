@@ -13,13 +13,10 @@ testDependencies(project, ['wover-biome-api'])
 
 dependencies {
     testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.11.4"
 }
 
-// These legacy unit tests are not part of the production artifact and their
-// runtime setup is not compatible with the current Gradle test suite.
-tasks.named('test') {
-    enabled = false
-}
-tasks.named('compileTestJava') {
-    enabled = false
+sourceSets.test {
+    compileClasspath += sourceSets.main.compileClasspath
+    runtimeClasspath += sourceSets.main.runtimeClasspath
 }
