@@ -11,6 +11,7 @@ import org.betterx.wover.common.generator.impl.compat.LithostitchedBiomeSourceCo
 import org.betterx.wover.entrypoint.LibWoverWorldGenerator;
 import org.betterx.wover.generator.impl.biomesource.WoverBiomeSourceImpl;
 import org.betterx.wover.generator.impl.biomesource.nether.WoverNetherBiomeSource;
+import org.betterx.wover.generator.impl.compat.BiolithBiomeSourceCompat;
 import org.betterx.wover.generator.impl.compat.ElysiumBiomeSourceCompat;
 import org.betterx.wover.generator.impl.compat.IncisionBiomeSourceCompat;
 import org.betterx.wover.generator.impl.compat.RegionsUnexploredBiomeConfigCompat;
@@ -159,15 +160,22 @@ public abstract class WoverBiomeSource
             && !path.contains("internal") && !path.contains("technical");
    }
 
+   private @Nullable BiomeSource biolithBiomeSource;
+
    protected final Holder<Biome> applyFallbackBiomeSource(
          Holder<Biome> biome, int biomeX, int biomeY, int biomeZ, Climate.Sampler sampler
    ) {
       BiomeSource source = this.fallbackBiomeSource;
-      if (source == null || source == this) return biome;
-      try {
-         Holder<Biome> fallback = source.createResolver(sampler).getNoiseBiome(biomeX, biomeY, biomeZ);
-         if (isRealExternalBiome(fallback)) return fallback;
-      } catch (Throwable ignored) {
+      if (source != null && source != this) {
+         try {
+            Holder<Biome> fallback = source.createResolver(sampler).getNoiseBiome(biomeX, biomeY, biomeZ);
+            if (isRealExternalBiome(fallback)) return fallback;
+         } catch (Throwable ignored) {
+         }
+      }
+      if (this.biolithBiomeSource != null) {
+         Holder<Biome> placed = this.biolithBiomeSource.createResolver(sampler).getNoiseBiome(biomeX, biomeY, biomeZ);
+         if (isRealExternalBiome(placed)) return placed;
       }
       return biome;
    }
@@ -188,6 +196,11 @@ public abstract class WoverBiomeSource
       LinkedHashSet<Holder<Biome>> combined = new LinkedHashSet<>(this.ownedPossibleBiomes);
       addRequiredPossibleBiomes(combined);
       combined.addAll(this.externalPossibleBiomes);
+      if (this.biolithBiomeSource != null) {
+         for (Holder<Biome> biome : this.biolithBiomeSource.possibleBiomes()) {
+            if (isRealExternalBiome(biome)) combined.add(biome);
+         }
+      }
       this.dynamicPossibleBiomes = Set.copyOf(combined);
       LithostitchedBiomeSourceCompat.replacePossibleBiomes(this, this.dynamicPossibleBiomes);
    }
@@ -209,15 +222,25 @@ public abstract class WoverBiomeSource
          ResourceKey<LevelStem> dimensionKey, ChunkGenerator settingsOwner
    ) {
       BiomeSource source = this.fallbackBiomeSource;
-      if (source == null) return false;
-      boolean initialized = ElysiumBiomeSourceCompat.initialize(source, seed, dimensionKey);
-      initialized |= TerraBlenderBiomeSourceCompat.initialize(
-            source, registryAccess, dimensionType, dimensionKey, settingsOwner, seed
-      );
-      this.externalPossibleBiomes = Set.copyOf(source.possibleBiomes());
+      boolean initialized = false;
+      if (source == null && LevelStem.NETHER.equals(dimensionKey) && this instanceof WoverNetherBiomeSource) {
+         source = TerraBlenderBiomeSourceCompat.createNetherSource(
+               registryAccess, dimensionType, settingsOwner, seed
+         );
+         this.fallbackBiomeSource = source;
+         initialized = source != null;
+      } else if (source != null) {
+         boolean elysiumInitialized = ElysiumBiomeSourceCompat.initialize(source, seed, dimensionKey);
+         boolean terraBlenderInitialized = TerraBlenderBiomeSourceCompat.initialize(
+               source, registryAccess, dimensionType, dimensionKey, settingsOwner, seed
+         );
+         initialized = elysiumInitialized || terraBlenderInitialized;
+      }
+      this.biolithBiomeSource = BiolithBiomeSourceCompat.createSource(registryAccess, dimensionType, dimensionKey);
+      if (source != null) this.externalPossibleBiomes = Set.copyOf(source.possibleBiomes());
       refreshDisabledExternalBiomeKeys();
       updateCombinedPossibleBiomes();
-      return initialized;
+      return initialized || this.biolithBiomeSource != null;
    }
 
    protected final synchronized void rebuildBiomes(boolean force) {
