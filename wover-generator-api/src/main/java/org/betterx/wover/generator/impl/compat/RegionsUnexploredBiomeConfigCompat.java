@@ -31,7 +31,9 @@ public final class RegionsUnexploredBiomeConfigCompat {
 
             Set<ResourceKey<Biome>> disabled = new HashSet<>();
             for (Map.Entry<?, ?> entry : placementMap.entrySet()) {
-                if (!(entry.getKey() instanceof ResourceKey<?> key) || entry.getValue() == null) continue;
+                if (!(entry.getKey() instanceof ResourceKey<?> key)
+                        || !"regions_unexplored".equals(key.identifier().getNamespace())
+                        || entry.getValue() == null) continue;
                 Method canGenerate = entry.getValue().getClass().getMethod("canGenerate");
                 if (Boolean.FALSE.equals(canGenerate.invoke(entry.getValue()))) {
                     disabled.add((ResourceKey<Biome>) key);
