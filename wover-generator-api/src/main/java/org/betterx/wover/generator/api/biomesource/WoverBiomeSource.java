@@ -9,6 +9,7 @@ import org.betterx.wover.common.generator.api.biomesource.ReloadableBiomeSource;
 import org.betterx.wover.common.generator.impl.compat.LithostitchedBiomeSourceCompat;
 import org.betterx.wover.entrypoint.LibWoverWorldGenerator;
 import org.betterx.wover.generator.impl.biomesource.WoverBiomeSourceImpl;
+import org.betterx.wover.generator.impl.compat.BiolithBiomeSourceCompat;
 import org.betterx.wover.generator.impl.biomesource.nether.WoverNetherBiomeSource;
 import org.betterx.wover.generator.impl.compat.ElysiumBiomeSourceCompat;
 import org.betterx.wover.generator.impl.compat.IncisionBiomeSourceCompat;
@@ -205,6 +206,8 @@ public abstract class WoverBiomeSource extends BiomeSource implements
         return !path.contains("placeholder") && !path.contains("deferred") && !path.contains("internal") && !path.contains("technical");
     }
 
+    private BiomeSource biolithNetherSource;
+
     protected final Holder<Biome> applyFallbackBiomeSource(
             Holder<Biome> biome,
             int biomeX,
@@ -213,19 +216,18 @@ public abstract class WoverBiomeSource extends BiomeSource implements
             Climate.Sampler sampler
     ) {
         final BiomeSource fallbackSource = this.fallbackBiomeSource;
-        if (fallbackSource == null || fallbackSource == this) {
-            return biome;
-        }
-
-        try {
-            final Holder<Biome> fallbackBiome = fallbackSource.getNoiseBiome(biomeX, biomeY, biomeZ, sampler);
-            if (isRealExternalBiome(fallbackBiome)) {
-                return fallbackBiome;
+        if (fallbackSource != null && fallbackSource != this) {
+            try {
+                final Holder<Biome> fallbackBiome = fallbackSource.getNoiseBiome(biomeX, biomeY, biomeZ, sampler);
+                if (isRealExternalBiome(fallbackBiome)) return fallbackBiome;
+            } catch (Throwable ignored) {
+                // Keep regular biome selection if fallback source cannot provide a biome at this point.
             }
-        } catch (Throwable ignored) {
-            // Keep regular biome selection if fallback source cannot provide a biome at this point.
         }
-
+        if (this.biolithNetherSource != null) {
+            Holder<Biome> placed = this.biolithNetherSource.getNoiseBiome(biomeX, biomeY, biomeZ, sampler);
+            if (isRealExternalBiome(placed)) return placed;
+        }
         return biome;
     }
 
@@ -246,11 +248,16 @@ public abstract class WoverBiomeSource extends BiomeSource implements
     }
 
     private void updateCombinedPossibleBiomes() {
-        if (externalPossibleBiomes.isEmpty()) {
+        if (externalPossibleBiomes.isEmpty() && this.biolithNetherSource == null) {
             dynamicPossibleBiomes = ownedPossibleBiomes;
         } else {
             HashSet<Holder<Biome>> combined = new HashSet<>(ownedPossibleBiomes);
             combined.addAll(externalPossibleBiomes);
+            if (this.biolithNetherSource != null) {
+                for (Holder<Biome> biome : this.biolithNetherSource.possibleBiomes()) {
+                    if (isRealExternalBiome(biome)) combined.add(biome);
+                }
+            }
             dynamicPossibleBiomes = Set.copyOf(combined);
         }
         LithostitchedBiomeSourceCompat.replacePossibleBiomes(this, dynamicPossibleBiomes);
@@ -272,9 +279,13 @@ public abstract class WoverBiomeSource extends BiomeSource implements
             ResourceKey<LevelStem> dimensionKey,
             ChunkGenerator settingsOwner
     ) {
+        this.biolithNetherSource = BiolithBiomeSourceCompat.createSource(registryAccess, dimensionType, dimensionKey);
         BiomeSource source = fallbackBiomeSource;
         if (source == null) {
-            return false;
+            if (this.biolithNetherSource == null) return false;
+            refreshDisabledExternalBiomeKeys();
+            updateCombinedPossibleBiomes();
+            return true;
         }
         boolean initialized = ElysiumBiomeSourceCompat.initialize(source, seed, dimensionKey);
         initialized |= TerraBlenderBiomeSourceCompat.initialize(
@@ -297,7 +308,7 @@ public abstract class WoverBiomeSource extends BiomeSource implements
                 externalPossibleBiomes.size(),
                 terraBlenderBiomes.size()
         );
-        return initialized;
+        return initialized || this.biolithNetherSource != null;
     }
 
 
