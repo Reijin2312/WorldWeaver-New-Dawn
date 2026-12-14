@@ -1,0 +1,15 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+
+[[mods]]
+modId="biolith_placement_probe"
+version="1.0.0"
+displayName="Biolith Placement Probe"
+
+[[dependencies.biolith_placement_probe]]
+modId="biolith"
+type="required"
+versionRange="[3,)"
+ordering="AFTER"
+side="BOTH"

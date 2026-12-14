@@ -1,5 +1,9 @@
 package org.betterx.wover.generator.impl.compat;
 
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.level.biome.TheEndBiomeSource;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.core.RegistryAccess;
 import org.betterx.wover.entrypoint.LibWoverWorldGenerator;
 
 import com.mojang.datafixers.util.Pair;
@@ -188,5 +192,25 @@ public final class BiolithBiomeSourceCompat {
             }
         }
         throw new NoSuchFieldException(BIOME_ENTRIES_FIELD);
+    }
+    public static @Nullable BiomeSource createEndSource(RegistryAccess registries, Holder<DimensionType> dimensionType) {
+        Class<?> biolithBiomeSource;
+        try {
+            biolithBiomeSource = Class.forName("com.terraformersmc.biolith.impl.biome.InterfaceBiomeSource");
+        } catch (ClassNotFoundException ignored) {
+            return null;
+        }
+
+        // Let Biolith place its biomes against vanilla End climate without WoVer's vanilla-source picker.
+        BiomeSource source = TheEndBiomeSource.create(registries.registryOrThrow(Registries.BIOME).asLookup());
+        ((BiolithEndBiomeSource) source).wover_enableBiolithPlacement();
+        try {
+            biolithBiomeSource.getMethod("biolith$setDimensionType", Holder.class).invoke(source, dimensionType);
+        } catch (InvocationTargetException exception) {
+            throw new IllegalStateException("Biolith rejected the End biome source", exception.getCause());
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException("Could not initialize Biolith End biome placement", exception);
+        }
+        return source;
     }
 }

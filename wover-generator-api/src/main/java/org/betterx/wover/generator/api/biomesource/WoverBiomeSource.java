@@ -9,6 +9,7 @@ import org.betterx.wover.common.generator.api.biomesource.ReloadableBiomeSource;
 import org.betterx.wover.common.generator.impl.compat.LithostitchedBiomeSourceCompat;
 import org.betterx.wover.entrypoint.LibWoverWorldGenerator;
 import org.betterx.wover.generator.impl.biomesource.WoverBiomeSourceImpl;
+import org.betterx.wover.generator.impl.compat.BiolithBiomeSourceCompat;
 import org.betterx.wover.generator.impl.biomesource.nether.WoverNetherBiomeSource;
 import org.betterx.wover.generator.impl.compat.ElysiumBiomeSourceCompat;
 import org.betterx.wover.generator.impl.compat.IncisionBiomeSourceCompat;
@@ -49,6 +50,7 @@ public abstract class WoverBiomeSource extends BiomeSource implements
     Set<Holder<Biome>> dynamicPossibleBiomes;
     @Nullable
     private BiomeSource fallbackBiomeSource;
+    private BiomeSource biolithEndSource;
     private Set<ResourceKey<Biome>> managedPossibleBiomeKeys;
     private Set<ResourceKey<Biome>> disabledExternalBiomeKeys;
     protected long currentSeed;
@@ -228,6 +230,10 @@ public abstract class WoverBiomeSource extends BiomeSource implements
             int biomeZ,
             Climate.Sampler sampler
     ) {
+        if (this.biolithEndSource != null) {
+            Holder<Biome> placed = this.biolithEndSource.getNoiseBiome(biomeX, biomeY, biomeZ, sampler);
+            if (isRealExternalBiome(placed)) return placed;
+        }
         final BiomeSource fallbackSource = this.fallbackBiomeSource;
         if (fallbackSource == null || fallbackSource == this) {
             return biome;
@@ -267,11 +273,16 @@ public abstract class WoverBiomeSource extends BiomeSource implements
     }
 
     private void updateCombinedPossibleBiomes() {
-        if (externalPossibleBiomes.isEmpty()) {
+        if (externalPossibleBiomes.isEmpty() && this.biolithEndSource == null) {
             this.dynamicPossibleBiomes = ownedPossibleBiomes;
         } else {
             HashSet<Holder<Biome>> combined = new HashSet<>(ownedPossibleBiomes);
             combined.addAll(externalPossibleBiomes);
+            if (this.biolithEndSource != null) {
+                for (Holder<Biome> biome : this.biolithEndSource.possibleBiomes()) {
+                    if (isRealExternalBiome(biome)) combined.add(biome);
+                }
+            }
             this.dynamicPossibleBiomes = Set.copyOf(combined);
         }
 
@@ -303,9 +314,13 @@ public abstract class WoverBiomeSource extends BiomeSource implements
             ResourceKey<LevelStem> dimensionKey,
             ChunkGenerator settingsOwner
     ) {
+        if (LevelStem.END.equals(dimensionKey)) {
+            this.biolithEndSource = BiolithBiomeSourceCompat.createEndSource(registryAccess, dimensionType);
+            if (this.biolithEndSource != null) updateCombinedPossibleBiomes();
+        }
         BiomeSource source = this.fallbackBiomeSource;
         if (source == null) {
-            return false;
+            return this.biolithEndSource != null;
         }
 
         boolean initialized = ElysiumBiomeSourceCompat.initialize(source, seed, dimensionKey);
@@ -327,7 +342,7 @@ public abstract class WoverBiomeSource extends BiomeSource implements
                 initialized,
                 externalPossibleBiomes.size()
         );
-        return initialized;
+        return initialized || this.biolithEndSource != null;
     }
 
 
