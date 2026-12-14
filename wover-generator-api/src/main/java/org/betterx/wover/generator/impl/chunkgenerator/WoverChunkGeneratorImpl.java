@@ -1,6 +1,9 @@
 package org.betterx.wover.generator.impl.chunkgenerator;
 
 import org.betterx.wover.common.generator.api.chunkgenerator.RestorableBiomeSource;
+import org.betterx.wover.common.generator.api.chunkgenerator.RebuildableFeaturesPerStep;
+import org.betterx.wover.common.generator.impl.compat.LithostitchedBiomeSourceCompat;
+import org.betterx.wover.generator.api.biomesource.WoverBiomeSource;
 import org.betterx.wover.entrypoint.LibWoverWorldGenerator;
 import org.betterx.wover.events.api.WorldLifecycle;
 import org.betterx.wover.legacy.api.LegacyHelper;
@@ -33,7 +36,25 @@ public class WoverChunkGeneratorImpl {
     public static void initialize() {
         WorldLifecycle.MINECRAFT_SERVER_READY.subscribe(WoverChunkGeneratorImpl::restoreInitialBiomeSourceInAllDimensions);
         WorldLifecycle.ON_DIMENSION_LOAD.subscribe(WoverChunkGeneratorImpl::repairBiomeSourceInAllDimensions);
+        WorldLifecycle.BEFORE_CREATING_LEVELS.subscribe(WoverChunkGeneratorImpl::initializeBiolithEnd);
         WorldLifecycle.BEFORE_CREATING_LEVELS.subscribe(WoverChunkGeneratorImpl::printInfo, -1000);
+    }
+
+    private static void initializeBiolithEnd(
+            LevelStorageSource.LevelStorageAccess storageAccess, PackRepository packs,
+            LayeredRegistryAccess<RegistryLayer> registries, WorldData worldData
+    ) {
+        RegistryAccess access = registries.compositeAccess();
+        LevelStem end = access.lookupOrThrow(Registries.LEVEL_STEM).getValue(LevelStem.END);
+        if (end == null) return;
+
+        var generator = end.generator();
+        var loaded = generator.getBiomeSource();
+        if (LithostitchedBiomeSourceCompat.unwrap(loaded) instanceof WoverBiomeSource source
+                && source.initializeBiolithEndSource(access, end.type())) {
+            LithostitchedBiomeSourceCompat.refreshPossibleBiomes(loaded, source.possibleBiomes());
+            if (generator instanceof RebuildableFeaturesPerStep<?> rebuildable) rebuildable.wover_rebuildFeaturesPerStep();
+        }
     }
 
     private static void printInfo(

@@ -6,6 +6,7 @@ import org.betterx.wover.biome.impl.data.BiomeDataRegistryImpl;
 import org.betterx.wover.core.api.ModCore;
 import org.betterx.wover.entrypoint.LibWoverWorldGenerator;
 import org.betterx.wover.generator.api.biomesource.WoverBiomeSource;
+import org.betterx.wover.generator.impl.compat.BiomesOPlentyBiomeConfigCompat;
 import org.betterx.wover.state.api.WorldState;
 import org.betterx.wover.util.Pair;
 
@@ -44,10 +45,13 @@ public class WoverBiomeSourceImpl {
 
     }
 
-    public record PopulateResult(Set<Holder<Biome>> possibleBiomes, List<WoverBiomeSource.TagToPicker> pickers) {
+    public record PopulateResult(
+            Set<Holder<Biome>> possibleBiomes,
+            Map<ResourceKey<Biome>, Holder<Biome>> disabledReplacements
+    ) {
     }
 
-    public static @Nullable Set<Holder<Biome>> populateBiomePickers(
+    public static @Nullable PopulateResult populateBiomePickers(
             List<WoverBiomeSource.TagToPicker> pickers,
             WoverBiomeSource.PickerAdder pickerAdder
     ) {
@@ -66,9 +70,11 @@ public class WoverBiomeSourceImpl {
 
         final Set<Holder<Biome>> allBiomes = new HashSet<>();
         final Set<ResourceKey<Biome>> addedBiomes = new HashSet<>();
+        final Map<ResourceKey<Biome>, Holder<Biome>> disabledReplacements = new HashMap<>();
         final Registry<Biome> biomes = access.lookupOrThrow(Registries.BIOME);
         final Registry<BiomeData> biomeData = access.lookup(BiomeDataRegistry.BIOME_DATA_REGISTRY).orElse(null);
 
+        final var enabledBiomes = BiomesOPlentyBiomeConfigCompat.enabledBiomes();
         for (WoverBiomeSource.TagToPicker mapper : pickers) {
             final Optional<HolderSet.Named<Biome>> optionalTag = biomes.get(mapper.tag());
             if (optionalTag.isPresent()) {
@@ -96,12 +102,17 @@ public class WoverBiomeSourceImpl {
 
                        if (isPossible) {
                            addedBiomes.add(pair.second);
-                           allBiomes.add(pair.first);
+                           if (enabledBiomes.test(pair.second)) {
+                               allBiomes.add(pair.first);
+                           } else {
+                               disabledReplacements.put(pair.second,
+                                       biomes.getOrThrow(mapper.picker().fallbackBiome.biomeData.biomeKey));
+                           }
                        }
                    });
             }
         }
 
-        return allBiomes;
+        return new PopulateResult(allBiomes, Map.copyOf(disabledReplacements));
     }
 }
