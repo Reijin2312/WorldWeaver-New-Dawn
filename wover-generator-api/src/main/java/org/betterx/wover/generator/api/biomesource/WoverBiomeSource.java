@@ -7,7 +7,9 @@ import org.betterx.wover.common.generator.api.biomesource.BiomeSourceWithSeed;
 import org.betterx.wover.common.generator.api.biomesource.MergeableBiomeSource;
 import org.betterx.wover.common.generator.api.biomesource.ReloadableBiomeSource;
 import org.betterx.wover.entrypoint.LibWoverWorldGenerator;
+import org.betterx.wover.generator.mixin.biomesource.BiomeSourceAccessor;
 import org.betterx.wover.generator.impl.biomesource.WoverBiomeSourceImpl;
+import org.betterx.wover.generator.impl.compat.BiolithBiomeSourceCompat;
 import org.betterx.wover.state.api.WorldState;
 
 import net.minecraft.core.Holder;
@@ -19,12 +21,14 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 
 import com.google.common.base.Stopwatch;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 import org.jetbrains.annotations.NotNull;
@@ -39,7 +43,9 @@ public abstract class WoverBiomeSource extends BiomeSource implements
     Set<Holder<Biome>> dynamicPossibleBiomes;
     @Nullable
     private BiomeSource fallbackBiomeSource;
+    private BiomeSource biolithEndSource;
     private Set<ResourceKey<Biome>> managedPossibleBiomeKeys;
+    private volatile Map<ResourceKey<Biome>, Holder<Biome>> disabledReplacements = Map.of();
     protected long currentSeed;
     protected int maxHeight;
 
@@ -179,22 +185,50 @@ public abstract class WoverBiomeSource extends BiomeSource implements
             int biomeZ,
             Climate.Sampler sampler
     ) {
+        final var replacements = this.disabledReplacements;
+        final Holder<Biome> replacement = replacements.isEmpty() ? null : biome.unwrapKey().map(replacements::get).orElse(null);
+        if (this.biolithEndSource != null) {
+            Holder<Biome> placed = this.biolithEndSource.getNoiseBiome(biomeX, biomeY, biomeZ, sampler);
+            if (isBiolithEndBiome(placed)) return placed;
+        }
         final BiomeSource fallbackSource = this.fallbackBiomeSource;
-        if (fallbackSource == null || fallbackSource == this) {
-            return biome;
-        }
-
-        try {
-            final Holder<Biome> fallbackBiome = fallbackSource.getNoiseBiome(biomeX, biomeY, biomeZ, sampler);
-            // Prefer the external biome source for biomes Wover did not originally manage.
-            if (fallbackBiome != null && !isWoverManagedBiome(fallbackBiome)) {
-                return fallbackBiome;
+        if (fallbackSource != null && fallbackSource != this) {
+            try {
+                final Holder<Biome> external = fallbackSource.getNoiseBiome(biomeX, biomeY, biomeZ, sampler);
+                if (external != null && !isWoverManagedBiome(external)
+                        && (replacements.isEmpty() || external.unwrapKey().filter(replacements::containsKey).isEmpty())) {
+                    return external;
+                }
+            } catch (Throwable ignored) {
+                // The external source may not have been initialized yet.
             }
-        } catch (Throwable ignored) {
-            // If the fallback source is not ready yet, keep Wover's result.
         }
 
-        return biome;
+        return replacement == null ? biome : replacement;
+    }
+
+    private boolean isBiolithEndBiome(Holder<Biome> biome) {
+        return biome.unwrapKey().filter(key -> !"minecraft".equals(key.identifier().getNamespace())
+                && !this.disabledReplacements.containsKey(key)).isPresent()
+                && !isWoverManagedBiome(biome);
+    }
+
+    public boolean initializeBiolithEndSource(RegistryAccess registries, Holder<DimensionType> dimensionType) {
+        this.biolithEndSource = BiolithBiomeSourceCompat.createEndSource(registries, dimensionType);
+        if (this.biolithEndSource == null) return false;
+        updateBiolithEndCandidates();
+        return true;
+    }
+
+    private void updateBiolithEndCandidates() {
+        if (this.biolithEndSource == null) return;
+        Set<Holder<Biome>> combined = new java.util.LinkedHashSet<>(this.dynamicPossibleBiomes);
+        for (Holder<Biome> biome : this.biolithEndSource.possibleBiomes()) {
+            if (isBiolithEndBiome(biome)) combined.add(biome);
+        }
+        this.dynamicPossibleBiomes = java.util.Collections.unmodifiableSet(combined);
+        Set<Holder<Biome>> candidates = this.dynamicPossibleBiomes;
+        ((BiomeSourceAccessor) this).wover_setPossibleBiomes(() -> candidates);
     }
 
     private void setFallbackBiomeSource(BiomeSource source) {
@@ -211,15 +245,12 @@ public abstract class WoverBiomeSource extends BiomeSource implements
         LibWoverWorldGenerator.C.log.verbose("Updating Pickers for " + this.toShortString());
 
         final List<TagToPicker> pickers = createFreshPickerMap();
-        this.dynamicPossibleBiomes = WoverBiomeSourceImpl.populateBiomePickers(
-                pickers,
-                this::addToPicker
-        );
-
-        if (this.dynamicPossibleBiomes == null) {
-            this.dynamicPossibleBiomes = Set.of();
-        }
+        final var selection = WoverBiomeSourceImpl.populateBiomePickers(pickers, this::addToPicker);
+        this.dynamicPossibleBiomes = selection == null ? Set.of() : selection.possibleBiomes();
+        // Keep the original picker weights so disabling a biome leaves the other biome placements intact.
+        this.disabledReplacements = selection == null ? Map.of() : selection.disabledReplacements();
         rememberManagedPossibleBiomeKeys();
+        updateBiolithEndCandidates();
         this.didCreatePickers = true;
 
         onFinishBiomeRebuild(pickers);
