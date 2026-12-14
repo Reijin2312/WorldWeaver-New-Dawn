@@ -1,5 +1,6 @@
 package org.betterx.wover.generator.impl.compat;
 
+import org.betterx.wover.core.api.IntegrationCore;
 import org.betterx.wover.entrypoint.LibWoverWorldGenerator;
 
 import net.minecraft.core.Holder;
@@ -9,7 +10,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
@@ -20,11 +23,25 @@ import java.lang.reflect.Method;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Consumer;
+import org.jetbrains.annotations.Nullable;
 
 public final class TerraBlenderBiomeSourceCompat {
     private static final String LEVEL_UTILS = "terrablender.util.LevelUtils";
 
     private TerraBlenderBiomeSourceCompat() {
+    }
+
+    public static @Nullable BiomeSource createNetherSource(
+            RegistryAccess registryAccess, Holder<DimensionType> dimensionType, ChunkGenerator settingsOwner, long seed
+    ) {
+        if (!IntegrationCore.RUNS_TERRABLENDER || !(settingsOwner instanceof NoiseBasedChunkGenerator)) return null;
+
+        var preset = registryAccess.lookupOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST)
+                .getOrThrow(MultiNoiseBiomeSourceParameterLists.NETHER);
+        // TerraBlender initializes the parameter list in place. Give this source its own list.
+        var parameters = new Climate.ParameterList<>(preset.value().parameters().values());
+        var source = MultiNoiseBiomeSource.createFromList(parameters);
+        return initialize(source, registryAccess, dimensionType, LevelStem.NETHER, settingsOwner, seed) ? source : null;
     }
 
     public static boolean initialize(BiomeSource source, RegistryAccess registryAccess, Holder<DimensionType> dimensionType, ResourceKey<LevelStem> dimensionKey, ChunkGenerator settingsOwner, long seed) {
