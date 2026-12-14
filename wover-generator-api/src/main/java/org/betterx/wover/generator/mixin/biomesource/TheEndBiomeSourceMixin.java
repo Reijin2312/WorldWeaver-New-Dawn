@@ -1,6 +1,7 @@
 package org.betterx.wover.generator.mixin.biomesource;
 
 import org.betterx.wover.generator.impl.biomesource.end.TheEndBiomesHelper;
+import org.betterx.wover.generator.impl.compat.BiolithEndBiomeSource;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 
 import net.minecraft.core.Holder;
@@ -15,6 +16,7 @@ import net.minecraft.world.level.levelgen.DensityFunction;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -24,7 +26,15 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 @Mixin(TheEndBiomeSource.class)
-public class TheEndBiomeSourceMixin {
+public class TheEndBiomeSourceMixin implements BiolithEndBiomeSource {
+    @Unique
+    private boolean wover_biolithPlacement;
+
+    @Override
+    public void wover_enableBiolithPlacement() {
+        this.wover_biolithPlacement = true;
+    }
+
     @Shadow
     @Final
     private Holder<Biome> end;
@@ -43,6 +53,7 @@ public class TheEndBiomeSourceMixin {
 
     @ModifyReturnValue(method = "collectPossibleBiomes", at = @At("RETURN"))
     private Stream<Holder<Biome>> wover_collectPossibleBiomes(Stream<Holder<Biome>> original) {
+        if (this.wover_biolithPlacement) return original;
         Set<Holder<Biome>> holders = new LinkedHashSet<>(original.toList());
         TheEndBiomesHelper.addAllPossibleBiomes(holders);
         return holders.stream();
@@ -56,6 +67,7 @@ public class TheEndBiomeSourceMixin {
             Climate.Sampler sampler,
             CallbackInfoReturnable<Holder<Biome>> cir
     ) {
+        if (this.wover_biolithPlacement) return;
         int blockX = QuartPos.toBlock(x);
         int blockY = QuartPos.toBlock(y);
         int blockZ = QuartPos.toBlock(z);

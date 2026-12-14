@@ -12,6 +12,7 @@
     "biomesource.MultiNoiseBiomeSourceParameterListAccessor",
     "biomesource.MultiNoiseBiomeSourceParameterListMixin",
     "biomesource.ServerLevelMixin",
+    "biomesource.BiomeSourceAccessor",
     "biomesource.TheEndBiomeSourceMixin",
     "generator.ChunkGeneratorMixin",
     "generator.ChunkGeneratorPrintMixin",
