@@ -8,7 +8,6 @@ import org.betterx.wover.generator.impl.biomesource.nether.WoverNetherBiomeSourc
 import org.betterx.wover.generator.impl.map.hex.HexBiomeMap;
 import org.betterx.wover.generator.impl.map.square.SquareBiomeMap;
 import java.util.Objects;
-import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import org.jetbrains.annotations.NotNull;
 
