@@ -20,6 +20,8 @@ public class MapStack implements BiomeMap {
     private final int maxValue;
     private final int maxIndex;
 
+    private final WoverBiomePicker picker;
+
     public MapStack(
             long seed,
             int size,
@@ -34,6 +36,7 @@ public class MapStack implements BiomeMap {
         this.layerDistortion = mapHeight * 0.1;
         minValue = Mth.floor(mapHeight * 0.5F + 0.5F);
         maxValue = Mth.floor(worldHeight - mapHeight * 0.5F + 0.5F);
+        this.picker = picker;
         maps = new BiomeMap[mapCount];
         Random random = new Random(seed);
         for (int i = 0; i < mapCount; i++) {
@@ -75,6 +78,19 @@ public class MapStack implements BiomeMap {
             mapIndex = Mth.clamp(mapIndex, 0, maxIndex);
         }
 
+        if (picker.hasCustomBiomeSizes()) {
+            WoverBiomePicker.PickableBiome biome = null;
+            for (int layer = 0; layer < maps.length; layer++) {
+                WoverBiomePicker.PickableBiome candidate = maps[layer].getBiome(x, y, z);
+                if (candidate.isVertical) {
+                    return candidate;
+                }
+                if (layer == mapIndex) {
+                    biome = candidate;
+                }
+            }
+            return biome;
+        }
         return maps[mapIndex].getBiome(x, y, z);
     }
 
