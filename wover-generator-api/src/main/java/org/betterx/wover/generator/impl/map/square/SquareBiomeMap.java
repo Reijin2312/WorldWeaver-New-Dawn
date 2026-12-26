@@ -20,6 +20,7 @@ public class SquareBiomeMap implements BiomeMap {
     private final OpenSimplexNoise noiseX;
     private final OpenSimplexNoise noiseZ;
     private final WorldgenRandom random;
+    private final long regionSeed;
     private final WoverBiomePicker picker;
 
     private final int sizeXZ;
@@ -29,6 +30,7 @@ public class SquareBiomeMap implements BiomeMap {
     private TriConsumer<Integer, Integer, Integer> processor;
 
     public SquareBiomeMap(long seed, int size, WoverBiomePicker picker) {
+        this.regionSeed = seed;
         random = new WorldgenRandom(new LegacyRandomSource(seed));
         noiseX = new OpenSimplexNoise(random.nextLong());
         noiseZ = new OpenSimplexNoise(random.nextLong());
@@ -51,11 +53,11 @@ public class SquareBiomeMap implements BiomeMap {
 
         if (biome.getEdge() != null || (biome.getParentBiome() != null && biome.getParentBiome().getEdge() != null)) {
             WoverBiomePicker.PickableBiome search = biome;
-            if (biome.getParentBiome() != null) {
+            if (biome.getEdge() == null) {
                 search = biome.getParentBiome();
             }
 
-            int size = search.edgeSize;
+            int size = Math.round(search.edgeSize * search.getEdge().sizeMultiplier);
             boolean edge = !search.isSame(getRawBiome(x + size, z));
             edge = edge || !search.isSame(getRawBiome(x - size, z));
             edge = edge || !search.isSame(getRawBiome(x, z + size));
@@ -115,6 +117,8 @@ public class SquareBiomeMap implements BiomeMap {
             pz = pz / 2 + i;
         }
 
+        var sizedBiome = picker.getSizedBiome(regionSeed, x / 2, z / 2, false);
+        if (sizedBiome != null) return sizedBiome;
         int ix = MathHelper.floor(x);
         int iz = MathHelper.floor(z);
 
