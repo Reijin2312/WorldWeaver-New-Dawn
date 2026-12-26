@@ -323,6 +323,11 @@ public class WoverBiomeData extends BiomeData {
       return this.parent == null && this.findEdgeParent() == null;
    }
 
+   /** Horizontal scale used by the BetterX biome maps. */
+   public float horizontalSizeMultiplier() {
+       return 1.0f;
+   }
+
    public float genChance() {
       return this.genChance;
    }
