@@ -31,6 +31,31 @@ public class WoverBiomePicker {
     public final PickableBiome fallbackBiome;
     private RandomizedWeightedList<PickableBiome>.SearchTree tree;
 
+    private volatile BiomeRegionSampler<PickableBiome> regions;
+
+    public boolean hasCustomBiomeSizes() {
+        return regions != null;
+    }
+
+    @Nullable
+    public PickableBiome getSizedBiome(long seed, double x, double z, boolean hexagonal) {
+        BiomeRegionSampler<PickableBiome> sampler = regions;
+        if (sampler == null) return null;
+        PickableBiome parent = sampler.sample(seed, x, z, hexagonal, fallbackBiome);
+        return parent.sampleSubBiome(seed, x, z, hexagonal);
+    }
+
+    private static String biomeId(PickableBiome biome) {
+        return biome.biomeData.biomeKey.identifier().toString();
+    }
+
+    private static BiomeRegionSampler<PickableBiome> regionSampler(RandomizedWeightedList<PickableBiome> list) {
+        BiomeRegionSampler<PickableBiome> sampler = new BiomeRegionSampler<>();
+        list.forEach((biome, weight) -> sampler.add(biome, biomeId(biome), weight, biome.sizeMultiplier));
+        sampler.finish();
+        return sampler;
+    }
+
     public WoverBiomePicker(ResourceKey<Biome> fallbackBiome) {
         this(
                 WorldState.allStageRegistryAccess() == null
@@ -57,9 +82,9 @@ public class WoverBiomePicker {
         if (reg == null) return;
 
         reg.entrySet().stream().map(Map.Entry::getValue)
-           .filter(data -> data instanceof WoverBiomeData b && sourceBiome.isSame(b.parent) && b.genChance > 0)
+           .filter(data -> data instanceof WoverBiomeData b && sourceBiome.isSame(b.parent) && b.genChance() > 0)
            .sorted(BY_BIOME_ID)
-           .forEach(data -> { final WoverBiomeData b = (WoverBiomeData) data; consumeChild.accept(b, b.genChance); });
+           .forEach(data -> { final WoverBiomeData b = (WoverBiomeData) data; consumeChild.accept(b, b.genChance()); });
     }
 
     private boolean isAllowed(BiomeData biomeData) {
@@ -138,6 +163,16 @@ public class WoverBiomePicker {
         }
 
         //we do not actually want the list, but the search tree for it
+        regions = null;
+        if (registeredBiomes.values().stream().anyMatch(biome -> biome.sizeMultiplier != 1.0f)) {
+            BiomeRegionSampler<PickableBiome> sampler = regionSampler(list);
+            boolean customSize = sampler.hasCustomSize();
+            for (PickableBiome biome : registeredBiomes.values()) {
+                biome.subRegions = regionSampler(biome.subbiomes);
+                customSize |= biome.subRegions.hasCustomSize();
+            }
+            if (customSize) regions = sampler;
+        }
         tree = list.buildSearchTree();
     }
 
@@ -152,10 +187,18 @@ public class WoverBiomePicker {
         public final int edgeSize;
         public final boolean isVertical;
 
+        public final float sizeMultiplier;
+        private BiomeRegionSampler<PickableBiome> subRegions;
+
+        private PickableBiome sampleSubBiome(long seed, double x, double z, boolean hexagonal) {
+            return subRegions == null ? this : subRegions.sample(seed ^ 0x36FAC798AB3DF637L, x * 4, z * 4, hexagonal, this);
+        }
+
         private PickableBiome(BiomeData biomeData) {
             registeredBiomes.put(biomeData, this);
 
             this.biomeData = biomeData;
+            this.sizeMultiplier = biomeData instanceof WoverBiomeData data ? data.horizontalSizeMultiplier() : 1.0f;
 
             this.biome = (biomeRegistry != null) ? biomeRegistry.getOrThrow(biomeData.biomeKey) : null;
             this.isValid = biome != null && biome.isBound();
