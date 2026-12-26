@@ -26,6 +26,7 @@ public class HexBiomeMap implements BiomeMap {
     private static final float[] EDGE_CIRCLE_Z;
 
     private final Map<ChunkPos, HexBiomeChunk> chunks = Maps.newConcurrentMap();
+    private final long regionSeed;
     private final WoverBiomePicker picker;
 
     private final OpenSimplexNoise[] noises = new OpenSimplexNoise[2];
@@ -35,6 +36,7 @@ public class HexBiomeMap implements BiomeMap {
     private final int seed;
 
     public HexBiomeMap(long seed, int size, WoverBiomePicker picker) {
+        this.regionSeed = seed;
         this.picker = picker;
         this.scale = HexBiomeChunk.scaleMap(size);
         Random random = new Random(seed);
@@ -67,6 +69,7 @@ public class HexBiomeMap implements BiomeMap {
             return biome;
         }
 
+        size = Math.round(size * edge.sizeMultiplier);
         for (byte i = 0; i < 8; i++) {
             if (!getRawBiome(x + size * EDGE_CIRCLE_X[i], z + size * EDGE_CIRCLE_Z[i]).isSame(biome)) {
                 return edge;
@@ -109,6 +112,9 @@ public class HexBiomeMap implements BiomeMap {
         px += dx;
         pz += dz;
 
+        // The original map seeds one region per eight hex cells.
+        var sizedBiome = picker.getSizedBiome(regionSeed, px / 8, pz / 8, true);
+        if (sizedBiome != null) return sizedBiome;
         int cellZ = (int) Math.floor(pz);
         boolean offset = (cellZ & 1) == 1;
 

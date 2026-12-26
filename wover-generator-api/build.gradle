@@ -20,3 +20,13 @@ repositories {
 dependencies {
     compileOnly 'maven.modrinth:QFR0NFEH:aBH0IbX3@jar'
 }
+
+tasks.register('testBiomeRegions', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'org.betterx.wover.generator.api.biomesource.BiomeRegionSamplerTest'
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('testBiomeRegions')
+}
