@@ -15,3 +15,13 @@ loom {
 
 moduleDependencies(project, ['wover-common-api', 'wover-core-api', 'wover-math-api', 'wover-event-api', 'wover-surface-api', 'wover-biome-api', 'wover-preset-api', 'wover-ui-api', 'wover-tag-api', 'wover-datagen-api', 'wover-structure-api', 'wover-feature-api'])
 testDependencies(project, ['wover-feature-api', 'wover-structure-api'])
+
+tasks.register('testBiomeRegions', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'org.betterx.wover.generator.api.biomesource.BiomeRegionSamplerTest'
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('testBiomeRegions')
+}

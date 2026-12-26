@@ -120,7 +120,7 @@ public class BiomeSourceManagerImpl {
                     if (!TheEndBiomesHelper.canGenerateAsEndMidlands(biomeKey)) {
                         if (biomeData instanceof WoverBiomeData woverData && woverData.parent != null) {
                             LibWoverWorldGenerator.C.log.verbose("Adding End Midland Biome to Fabric: " + biomeKey.identifier());
-                            TheEndBiomes.addMidlandsBiome(woverData.parent, biomeKey, woverData.genChance);
+                            TheEndBiomes.addMidlandsBiome(woverData.parent, biomeKey, woverData.genChance());
                         } else if (!TheEndBiomesHelper.canGenerateAsHighlandsBiome(biomeKey)) {
                             LibWoverWorldGenerator.C.log.verbose("Adding End Highland Biome to Fabric: " + biomeKey.identifier());
                             TheEndBiomes.addHighlandsBiome(biomeKey, genChance(biomeData, 0.5f));
@@ -130,7 +130,7 @@ public class BiomeSourceManagerImpl {
                     if (!TheEndBiomesHelper.canGenerateAsEndBarrens(biomeKey)) {
                         if (biomeData instanceof WoverBiomeData woverData && woverData.parent != null) {
                             LibWoverWorldGenerator.C.log.verbose("Adding End Barrens Biome to Fabric: " + biomeKey.identifier());
-                            TheEndBiomes.addBarrensBiome(woverData.parent, biomeKey, woverData.genChance);
+                            TheEndBiomes.addBarrensBiome(woverData.parent, biomeKey, woverData.genChance());
                         } else if (!TheEndBiomesHelper.canGenerateAsHighlandsBiome(biomeKey)) {
                             LibWoverWorldGenerator.C.log.verbose("Adding End Highland Biome to Fabric: " + biomeKey.identifier());
                             TheEndBiomes.addHighlandsBiome(biomeKey, genChance(biomeData, 0.33f));
@@ -147,7 +147,7 @@ public class BiomeSourceManagerImpl {
     }
 
     private static float genChance(BiomeData data, float defaultChance) {
-        return data instanceof WoverBiomeData woverData ? woverData.genChance : defaultChance;
+        return data instanceof WoverBiomeData woverData ? woverData.genChance() : defaultChance;
     }
 
     private static final Map<TagKey<Biome>, Set<Identifier>> EXCLUSIONS = new ConcurrentHashMap<>();
