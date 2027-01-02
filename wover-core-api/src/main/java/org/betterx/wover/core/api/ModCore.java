@@ -62,7 +62,7 @@ public final class ModCore implements Version.ModVersionProvider {
 
     public final ModContainer modContainer;
 
-    private record DatapackInfo(Identifier id, DatapackActivationType activationType) {
+    private record DatapackInfo(Identifier id, DatapackActivationType activationType, boolean optional) {
     }
 
     private ModCore(String modID, String namespace) {
@@ -190,7 +190,7 @@ public final class ModCore implements Version.ModVersionProvider {
      */
     public Identifier addDatapack(String name, DatapackActivationType activationType) {
         final Identifier id = id(name);
-        providedDatapacks.add(new DatapackInfo(id, activationType));
+        providedDatapacks.add(new DatapackInfo(id, activationType, false));
         return id;
     }
 
@@ -213,6 +213,10 @@ public final class ModCore implements Version.ModVersionProvider {
         for (DatapackInfo info : providedDatapacks) {
             final var packRoot = resolvePackRoot(modFile, info.id.getPath());
             if (packRoot == null) {
+                if (info.optional && findInMod(modFile, info.id.getPath()) == null
+                        && findInMod(modFile, "resourcepacks/" + info.id.getPath()) == null) {
+                    continue;
+                }
                 LOG.warn("Skipping built-in datapack {}: pack.mcmeta not found.", info.id);
                 continue;
             }
@@ -295,9 +299,14 @@ public final class ModCore implements Version.ModVersionProvider {
      * @return The {@link Identifier} of the Datapack.
      */
     public Identifier addDatapack(ModCore dependency) {
-        return this.addDatapack(dependency.namespace + "_extensions", dependency.isLoaded()
-                ? DatapackActivationType.DEFAULT_ENABLED
-                : DatapackActivationType.NORMAL);
+        final var packId = id(dependency.namespace + "_extensions");
+        final boolean loaded = dependency.isLoaded();
+        providedDatapacks.add(new DatapackInfo(
+                packId,
+                loaded ? DatapackActivationType.DEFAULT_ENABLED : DatapackActivationType.NORMAL,
+                !loaded
+        ));
+        return packId;
     }
 
     @Override
