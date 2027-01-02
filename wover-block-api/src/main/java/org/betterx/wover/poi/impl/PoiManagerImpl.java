@@ -9,6 +9,7 @@ import org.betterx.wover.tag.api.predefined.CommonPoiTags;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.LayeredRegistryAccess;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -38,12 +39,11 @@ public class PoiManagerImpl {
             @Nullable TagKey<Block> tag
     ) {
         ResourceKey<PoiType> key = ResourceKey.create(Registries.POINT_OF_INTEREST_TYPE, location);
-        PoiType type = PoiTypes.register(
+        // NeoForge indexes the matching states in its registry callback.
+        PoiType type = Registry.register(
                 BuiltInRegistries.POINT_OF_INTEREST_TYPE,
                 key,
-                matchingStates,
-                maxTickets,
-                validRanges
+                new PoiType(matchingStates, maxTickets, validRanges)
         );
         final var woverType = new WoverPoiType(key, type, matchingStates, maxTickets, validRanges);
         if (tag != null) woverType.setTag(tag);

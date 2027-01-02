@@ -15,6 +15,7 @@ public class LibWoverBlock {
         C.registerDatapackListener(modEventBus);
         //make sure the Datagen will automatically include all Tags assigned to Blocks in the BlockRegistry
         WoverDataGenEntryPoint.registerAutoProvider(AutoBlockRegistryTagProvider::new);
+        WoverDataGenEntryPoint.registerAutoProvider(AutoBlockLootProvider::new);
 
         modEventBus.addListener(BlockPredicatesImpl::register);
         BlockPredicatesImpl.ensureStaticInitialization();
