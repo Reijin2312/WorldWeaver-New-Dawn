@@ -6,9 +6,11 @@
   "injectors": {
     "defaultRequire": 1
   },
+  "client": [
+    "ModelProviderMixin"
+  ],
   "mixins": [
     "FireBlockAccessorMixin",
-    "ModelProviderMixin",
     "BlockBehaviourMixin"
   ]
 }
